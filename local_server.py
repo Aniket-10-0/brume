@@ -43,7 +43,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/":
             return self.send(200, (ROOT / "src" / "static" / "index.html").read_text(encoding="utf-8"), "text/html")
         if u.path == "/api/cities":
-            return self.send(200, [{"id": k, "name": v["name"], "name_hi": v["name_hi"]} for k, v in kohra.CITIES.items()])
+            return self.send(200, [{"id": k, "name": v["name"], "name_hi": v["name_hi"], "lat": v["lat"], "lon": v["lon"]} for k, v in kohra.CITIES.items()])
         if u.path == "/api/profiles":
             return self.send(200, [{"id": k, "en": v["en"], "hi": v["hi"]} for k, v in kohra.PROFILES.items()])
         if u.path == "/api/forecast":

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kohra · Winter planner for North India</title>
+<meta name="description" content="Fog, cold and smog in one place. Kohra finds the safest hours to step out today, in English and Hindi.">
+<meta name="theme-color" content="#16202c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌫️</text></svg>">
 <style>
 :root{--bg:#eef2f6;--card:#ffffff;--ink:#16202c;--muted:#5d6b7a;--line:#dde4ec;--good:#1f9d6a;--okay:#d99a1a;--avoid:#cf3f3a;--accent:#2f5d8a}
 *{box-sizing:border-box}
@@ -59,6 +62,13 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
 .profiles button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .grid>*{min-width:0}
 .loading{opacity:.5}
+.hero{background:var(--ink);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.hero .big{font-size:22px;font-weight:700;line-height:1.3}
+.hero .small{color:#b9c4d0;margin-top:6px;font-size:15px;line-height:1.45}
+.hero button{background:#25d366;border-color:#25d366;color:#0b2414;font-weight:600;white-space:nowrap}
+.near{white-space:nowrap}
+.bar.best::after{content:"★";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink)}
+.hours .nowl{color:var(--ink);font-weight:700}
 @media (max-width:760px){.grid{grid-template-columns:1fr}.temp{font-size:46px}.timeline,.hours{grid-template-columns:repeat(24,minmax(8px,1fr));gap:2px}.hours{font-size:10px}}
 </style>
 </head>
@@ -68,11 +78,17 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
     <div class="brand"><h1>Kohra</h1><span>कोहरा</span></div>
     <div class="controls">
       <select id="city" aria-label="City"></select>
+      <button id="near" class="near" data-i="near"></button>
       <div class="lang"><button id="en" class="on">EN</button><button id="hi">हिं</button></div>
     </div>
   </header>
   <p class="tag" data-i="tag"></p>
   <div class="profiles"><span class="lbl" data-i="for"></span><span id="profiles"></span></div>
+
+  <div class="hero" id="hero">
+    <div><div class="big" id="heroBig">–</div><div class="small" id="heroSmall"></div></div>
+    <button id="share" data-i="share"></button>
+  </div>
 
   <div class="grid" id="main">
     <section class="card">
@@ -95,6 +111,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
       <div class="hours" id="hours"></div>
       <div id="hover"></div>
       <div class="legend">
+        <span>★ <span data-i="bestMark"></span></span>
         <span><i class="bg-good"></i><span data-i="good"></span></span>
         <span><i class="bg-okay"></i><span data-i="okay"></span></span>
         <span><i class="bg-avoid"></i><span data-i="avoid"></span></span>
@@ -124,7 +141,10 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
 const T = {
   en: {
     tag: "Fog, cold and smog in one place. Kohra finds the safest hours to step out today.",
-    for: "Planning for:",
+    for: "Planning for:", near: "📍 Near me", nowShort: "Now", bestMark: "Best window for a walk", share: "Share on WhatsApp",
+    heroBest: (w, a, b) => `Best time to step out: ${a} – ${b}`, heroNone: "No safe window outdoors in the next 24 hours",
+    heroAir: v => `AQI up to ${v}`, heroFog: v => `fog down to ${v} m`, heroCold: v => `feels as cold as ${v}°C`,
+    forWho: (c, p) => `${c} · ${p}`, nearFail: "Could not get your location. Pick a city from the list.",
     now: "Right now", best: "Best time to go out", next24: "Next 24 hours", headsup: "Heads up", alerts: "Morning brief by email",
     alertsText: "Get a short brief at 6 AM every day: best hours, fog and air quality warnings, in English and Hindi.",
     subscribe: "Subscribe", good: "Good to go", okay: "Okay, take care", avoid: "Avoid if you can",
@@ -136,7 +156,10 @@ const T = {
   },
   hi: {
     tag: "कोहरा, ठंड और स्मॉग एक जगह। कोहरा बताता है कि आज बाहर निकलने का सबसे सुरक्षित समय कौन-सा है।",
-    for: "किसके लिए:",
+    for: "किसके लिए:", near: "📍 मेरे पास", nowShort: "अभी", bestMark: "सैर का सबसे अच्छा समय", share: "WhatsApp पर भेजें",
+    heroBest: (w, a, b) => `बाहर निकलने का सबसे अच्छा समय: ${a} – ${b}`, heroNone: "अगले 24 घंटे में बाहर जाने का कोई सुरक्षित समय नहीं",
+    heroAir: v => `AQI ${v} तक`, heroFog: v => `कोहरा, दृश्यता ${v} मीटर तक`, heroCold: v => `ठंड ${v}°C जैसी`,
+    forWho: (c, p) => `${c} · ${p}`, nearFail: "आपकी लोकेशन नहीं मिली। सूची से शहर चुनें।",
     now: "अभी", best: "बाहर जाने का सबसे अच्छा समय", next24: "अगले 24 घंटे", headsup: "ध्यान दें", alerts: "सुबह की जानकारी ईमेल पर",
     alertsText: "हर दिन सुबह 6 बजे छोटी-सी जानकारी पाएँ: सबसे अच्छा समय, कोहरे और हवा की चेतावनी, हिंदी और अंग्रेज़ी में।",
     subscribe: "सब्सक्राइब करें", good: "बाहर जा सकते हैं", okay: "ठीक है, सावधानी रखें", avoid: "हो सके तो बचें",
@@ -159,7 +182,7 @@ const t = k => T[lang][k];
 
 function applyStatic() {
   document.documentElement.lang = lang;
-  document.querySelectorAll("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  document.querySelectorAll("[data-i]").forEach(el => { const v = t(el.dataset.i); if (typeof v === "string") el.textContent = v; });
   $("en").classList.toggle("on", lang === "en");
   $("hi").classList.toggle("on", lang === "hi");
   const sel = $("city"), cur = sel.value;
@@ -174,9 +197,28 @@ function applyStatic() {
   });
 }
 
+function heroText() {
+  const ex = report.windows.find(w => w.activity === "exercise") || report.windows[0];
+  const big = ex && ex.score >= 45 ? t("heroBest")(ex, pad(ex.start_hour), pad(ex.end_hour)) : t("heroNone");
+  const hs = report.hours;
+  const maxAqi = Math.max(...hs.map(h => h.aqi ?? 0));
+  const minVis = Math.min(...hs.map(h => h.visibility ?? 1e9));
+  const minFeels = Math.min(...hs.map(h => h.feels ?? 99));
+  const bits = [];
+  if (maxAqi > 100) bits.push(t("heroAir")(maxAqi));
+  if (minVis < 1000) bits.push(t("heroFog")(Math.round(minVis)));
+  if (minFeels < 10) bits.push(t("heroCold")(Math.round(minFeels)));
+  const city = lang === "hi" ? report.city.name_hi : report.city.name;
+  const who = t("forWho")(city, report.profile[lang]);
+  return {big, small: who + (bits.length ? " · " + bits.join(" · ") : "")};
+}
+
 function render() {
   applyStatic();
   if (!report) return;
+  const h = heroText();
+  $("heroBig").textContent = h.big;
+  $("heroSmall").textContent = h.small;
   const n = report.now;
   $("temp").textContent = Math.round(n.temp) + "°C";
   $("feels").textContent = `${t("feels")} ${Math.round(n.feels)}°C`;
@@ -193,9 +235,14 @@ function render() {
       <span class="score bg-${w.label}">${t("score")} ${w.score}</span>
     </div>`).join("");
 
-  $("timeline").innerHTML = report.hours.map((h, i) =>
-    `<div class="bar bg-${h.label}" data-k="${i}" style="height:${Math.max(6, h.score * 1.4)}px"></div>`).join("");
-  $("hours").innerHTML = report.hours.map((h, i) => `<div>${i % 3 === 0 ? h.time.slice(11, 13) : ""}</div>`).join("");
+  const ex = report.windows.find(w => w.activity === "exercise");
+  const exStart = ex ? report.hours.findIndex(h => h.time === ex.start) : -1;
+  const exLen = ex ? ((ex.end_hour - ex.start_hour + 24) % 24 || 24) : 0;
+  $("timeline").innerHTML = report.hours.map((h, i) => {
+    const cls = [`bar`, `bg-${h.label}`, exStart >= 0 && i >= exStart && i < exStart + exLen ? "best" : ""].join(" ");
+    return `<div class="${cls}" data-k="${i}" style="height:${Math.max(6, h.score * 1.3)}px"></div>`;
+  }).join("");
+  $("hours").innerHTML = report.hours.map((h, i) => i === 0 ? `<div class="nowl">${t("nowShort")}</div>` : `<div>${i % 3 === 0 ? h.time.slice(11, 13) : ""}</div>`).join("");
   document.querySelectorAll(".bar").forEach(b => b.onmouseenter = b.onclick = () => {
     const h = report.hours[+b.dataset.k];
     const v = h.visibility >= 1000 ? (h.visibility / 1000).toFixed(1) + " km" : Math.round(h.visibility) + " m";
@@ -225,6 +272,26 @@ async function load() {
 $("en").onclick = () => { lang = "en"; localStorage.setItem("kohra-lang", lang); render(); };
 $("hi").onclick = () => { lang = "hi"; localStorage.setItem("kohra-lang", lang); render(); };
 $("city").onchange = load;
+$("share").onclick = () => {
+  if (!report) return;
+  const h = heroText();
+  const tips = report.advice.slice(0, 2).map(a => "• " + a[lang]).join("\n");
+  const text = `🌫️ Kohra\n${h.big}\n${h.small}\n${tips}\n${location.origin}${location.pathname}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+};
+$("near").onclick = () => {
+  if (!navigator.geolocation) { $("hover").textContent = t("nearFail"); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const {latitude: la, longitude: lo} = pos.coords;
+    let best = null, bd = 1e9;
+    cities.forEach(c => {
+      if (c.lat == null) return;
+      const d = (c.lat - la) ** 2 + ((c.lon - lo) * Math.cos(la * Math.PI / 180)) ** 2;
+      if (d < bd) { bd = d; best = c; }
+    });
+    if (best) { $("city").value = best.id; load(); }
+  }, () => { $("hover").textContent = t("nearFail"); }, {timeout: 8000});
+};
 $("sub").onsubmit = async e => {
   e.preventDefault();
   $("subMsg").textContent = "…";

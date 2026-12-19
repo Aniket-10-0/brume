@@ -41,7 +41,7 @@ def get_report(city_id, profile="normal", use_cache=True):
 
 
 def cities():
-    return [{"id": k, "name": v["name"], "name_hi": v["name_hi"]} for k, v in kohra.CITIES.items()]
+    return [{"id": k, "name": v["name"], "name_hi": v["name_hi"], "lat": v["lat"], "lon": v["lon"]} for k, v in kohra.CITIES.items()]
 
 
 def profiles():

@@ -17,7 +17,10 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds
 - **Health profiles:** Everyone, Asthma or lungs, Kids, Elders. Each one makes the score and advice stricter (for example, asthma treats AQI 120 like AQI 190)
 - Best time windows: walk or run (2 hours, daytime), morning commute, evening outing
 - Plain-language advice in English and Hindi: N95 masks, fog driving, layering for cold
-- 24-hour colour timeline (green good, amber take care, red avoid)
+- One-line headline with the best time to step out and the main risks
+- 24-hour colour timeline (green good, amber take care, red avoid), with the best walking window starred
+- **Share on WhatsApp:** send today's brief to family in one tap
+- **Near me:** picks the closest supported city from your location
 - Daily email brief at 6 AM IST through Amazon SNS, filtered per city and health profile
 - Works on mobile, with no login and no API keys
 
