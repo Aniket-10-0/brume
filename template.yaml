@@ -1,0 +1,119 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Kohra - a winter planner for North India that finds the safest hours to go out, based on fog, cold and air quality.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - arm64
+    MemorySize: 256
+    Timeout: 20
+    CodeUri: src/
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref KohraTable
+        TOPIC_ARN: !Ref AlertsTopic
+
+Resources:
+  KohraTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Kohra
+
+  KohraApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+        AllowHeaders:
+          - content-type
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-api"
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref KohraTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - sns:Subscribe
+              Resource: !Ref AlertsTopic
+      Events:
+        Page:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraApi
+            Path: /
+            Method: GET
+        Cities:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraApi
+            Path: /api/cities
+            Method: GET
+        Forecast:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraApi
+            Path: /api/forecast
+            Method: GET
+        Subscribe:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraApi
+            Path: /api/subscribe
+            Method: POST
+
+  DailyAlertFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-daily-alert"
+      Handler: app.daily_alert
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref KohraTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertsTopic.TopicName
+      Events:
+        MorningBrief:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 6 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+            Name: !Sub "${AWS::StackName}-morning-brief"
+
+Outputs:
+  AppUrl:
+    Description: Open this link to use Kohra
+    Value: !Sub "https://${KohraApi}.execute-api.${AWS::Region}.amazonaws.com/"
+  AlertsTopicArn:
+    Value: !Ref AlertsTopic
+  TableName:
+    Value: !Ref KohraTable

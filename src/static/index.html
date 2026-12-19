@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kohra · Winter planner for North India</title>
+<style>
+:root{--bg:#eef2f6;--card:#ffffff;--ink:#16202c;--muted:#5d6b7a;--line:#dde4ec;--good:#1f9d6a;--okay:#d99a1a;--avoid:#cf3f3a;--accent:#2f5d8a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:linear-gradient(180deg,#dfe7ef 0%,var(--bg) 320px)}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{margin:0;font-size:30px;letter-spacing:-.5px}
+.brand span{color:var(--muted);font-size:18px}
+.tag{color:var(--muted);margin:6px 0 20px;font-size:16px}
+.controls{display:flex;gap:10px;align-items:center}
+select,input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 12px;background:#fff;color:var(--ink)}
+button{cursor:pointer}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang button{border:0;border-radius:0;padding:8px 12px;background:#fff}
+.lang button.on{background:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.now{display:flex;gap:18px;align-items:center}
+.temp{font-size:56px;font-weight:700;line-height:1}
+.feels{color:var(--muted);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border-radius:999px;padding:6px 11px;font-size:14px;background:#f1f4f8;border:1px solid var(--line)}
+.verdict{margin-top:14px;font-weight:600;font-size:18px}
+.good{color:var(--good)}.okay{color:var(--okay)}.avoid{color:var(--avoid)}
+.bg-good{background:var(--good)}.bg-okay{background:var(--okay)}.bg-avoid{background:var(--avoid)}
+.window{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.window:first-of-type{border-top:0;padding-top:0}
+.window .time{font-size:22px;font-weight:700}
+.window .what{color:var(--muted);font-size:14px}
+.score{font-size:13px;color:#fff;border-radius:8px;padding:4px 8px}
+.timeline{display:grid;grid-template-columns:repeat(24,minmax(26px,1fr));gap:4px;align-items:end;height:150px;overflow-x:auto;padding-top:8px}
+.bar{position:relative;border-radius:6px 6px 2px 2px;min-height:6px;cursor:default}
+.bar:hover{outline:2px solid var(--ink)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(26px,1fr));gap:4px;font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.tip{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0;padding-top:0}
+.tip .ico{font-size:22px;line-height:1.2}
+.tip.high{color:#7a1f1b}
+#hover{min-height:20px;font-size:14px;color:var(--muted);margin-top:8px}
+form{display:flex;gap:10px;flex-wrap:wrap}
+form input{flex:1;min-width:220px}
+form button{background:var(--accent);color:#fff;border-color:var(--accent)}
+#subMsg{margin-top:10px;font-size:14px}
+footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
+.full{grid-column:1/-1}
+.grid>*{min-width:0}
+.loading{opacity:.5}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.temp{font-size:46px}.timeline,.hours{grid-template-columns:repeat(24,minmax(8px,1fr));gap:2px}.hours{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><h1>Kohra</h1><span>कोहरा</span></div>
+    <div class="controls">
+      <select id="city" aria-label="City"></select>
+      <div class="lang"><button id="en" class="on">EN</button><button id="hi">हिं</button></div>
+    </div>
+  </header>
+  <p class="tag" data-i="tag"></p>
+
+  <div class="grid" id="main">
+    <section class="card">
+      <h2 data-i="now"></h2>
+      <div class="now">
+        <div><div class="temp" id="temp">–</div><div class="feels" id="feels"></div></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="verdict" id="verdict"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i="best"></h2>
+      <div id="windows"></div>
+    </section>
+
+    <section class="card full">
+      <h2 data-i="next24"></h2>
+      <div class="timeline" id="timeline"></div>
+      <div class="hours" id="hours"></div>
+      <div id="hover"></div>
+      <div class="legend">
+        <span><i class="bg-good"></i><span data-i="good"></span></span>
+        <span><i class="bg-okay"></i><span data-i="okay"></span></span>
+        <span><i class="bg-avoid"></i><span data-i="avoid"></span></span>
+      </div>
+    </section>
+
+    <section class="card full">
+      <h2 data-i="headsup"></h2>
+      <div id="advice"></div>
+    </section>
+
+    <section class="card full">
+      <h2 data-i="alerts"></h2>
+      <p data-i="alertsText" style="margin-top:0;color:var(--muted)"></p>
+      <form id="sub">
+        <input type="email" id="email" required placeholder="you@example.com">
+        <button type="submit" data-i="subscribe"></button>
+      </form>
+      <div id="subMsg"></div>
+    </section>
+  </div>
+
+  <footer data-i="footer"></footer>
+</div>
+
+<script>
+const T = {
+  en: {
+    tag: "Fog, cold and smog in one place. Kohra finds the safest hours to step out today.",
+    now: "Right now", best: "Best time to go out", next24: "Next 24 hours", headsup: "Heads up", alerts: "Morning brief by email",
+    alertsText: "Get a short brief at 6 AM every day: best hours, fog and air quality warnings, in English and Hindi.",
+    subscribe: "Subscribe", good: "Good to go", okay: "Okay, take care", avoid: "Avoid if you can",
+    feels: "Feels like", aqi: "AQI", vis: "Visibility", humidity: "Humidity", wind: "Wind",
+    verdict: {good: "Good time to be outside", okay: "Okay to go out, take precautions", avoid: "Better to stay in right now"},
+    band: {good:"Good", moderate:"Moderate", sensitive:"Unhealthy for sensitive groups", unhealthy:"Unhealthy", very_unhealthy:"Very unhealthy", hazardous:"Hazardous", unknown:"No data"},
+    score: "score", loading: "Loading forecast…", error: "Could not load the forecast. Try again in a minute.",
+    footer: "Weather and air-quality data from Open-Meteo. Runs on AWS: Lambda, API Gateway, DynamoDB, SNS and EventBridge Scheduler. Made in Delhi for the Winter Hacks 2026."
+  },
+  hi: {
+    tag: "कोहरा, ठंड और स्मॉग एक जगह। कोहरा बताता है कि आज बाहर निकलने का सबसे सुरक्षित समय कौन-सा है।",
+    now: "अभी", best: "बाहर जाने का सबसे अच्छा समय", next24: "अगले 24 घंटे", headsup: "ध्यान दें", alerts: "सुबह की जानकारी ईमेल पर",
+    alertsText: "हर दिन सुबह 6 बजे छोटी-सी जानकारी पाएँ: सबसे अच्छा समय, कोहरे और हवा की चेतावनी, हिंदी और अंग्रेज़ी में।",
+    subscribe: "सब्सक्राइब करें", good: "बाहर जा सकते हैं", okay: "ठीक है, सावधानी रखें", avoid: "हो सके तो बचें",
+    feels: "महसूस", aqi: "AQI", vis: "दृश्यता", humidity: "नमी", wind: "हवा",
+    verdict: {good: "बाहर जाने के लिए अच्छा समय", okay: "बाहर जा सकते हैं, सावधानी रखें", avoid: "अभी घर पर रहना बेहतर है"},
+    band: {good:"अच्छी", moderate:"मध्यम", sensitive:"संवेदनशील लोगों के लिए खराब", unhealthy:"खराब", very_unhealthy:"बहुत खराब", hazardous:"खतरनाक", unknown:"डेटा नहीं"},
+    score: "स्कोर", loading: "पूर्वानुमान लोड हो रहा है…", error: "पूर्वानुमान लोड नहीं हो सका। एक मिनट बाद फिर कोशिश करें।",
+    footer: "मौसम और हवा का डेटा Open-Meteo से। AWS पर चलता है: Lambda, API Gateway, DynamoDB, SNS और EventBridge Scheduler। विंटर हैक्स 2026 के लिए दिल्ली में बनाया गया।"
+  }
+};
+const ICON = {air: "😷", fog: "🌫️", cold: "🥶", clear: "☀️"};
+let lang = localStorage.getItem("kohra-lang") || "en";
+let report = null;
+let cities = [];
+const $ = id => document.getElementById(id);
+const pad = h => String(h).padStart(2, "0") + ":00";
+const t = k => T[lang][k];
+
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  $("en").classList.toggle("on", lang === "en");
+  $("hi").classList.toggle("on", lang === "hi");
+  const sel = $("city"), cur = sel.value;
+  sel.innerHTML = cities.map(c => `<option value="${c.id}">${lang === "hi" ? c.name_hi : c.name}</option>`).join("");
+  if (cur) sel.value = cur;
+}
+
+function render() {
+  applyStatic();
+  if (!report) return;
+  const n = report.now;
+  $("temp").textContent = Math.round(n.temp) + "°C";
+  $("feels").textContent = `${t("feels")} ${Math.round(n.feels)}°C`;
+  const aqiTxt = n.aqi == null ? t("band").unknown : `${t("aqi")} ${n.aqi} · ${t("band")[n.aqi_band]}`;
+  const vis = n.visibility >= 1000 ? (n.visibility / 1000).toFixed(1) + " km" : Math.round(n.visibility) + " m";
+  $("chips").innerHTML = [aqiTxt, `${t("vis")} ${vis}`, `${t("humidity")} ${n.humidity}%`, `${t("wind")} ${Math.round(n.wind)} km/h`]
+    .map(x => `<span class="chip">${x}</span>`).join("");
+  $("verdict").className = "verdict " + n.label;
+  $("verdict").textContent = t("verdict")[n.label];
+
+  $("windows").innerHTML = report.windows.map(w => `
+    <div class="window">
+      <div><div class="time">${pad(w.start_hour)} – ${pad(w.end_hour)}</div><div class="what">${w[lang]}</div></div>
+      <span class="score bg-${w.label}">${t("score")} ${w.score}</span>
+    </div>`).join("");
+
+  $("timeline").innerHTML = report.hours.map((h, i) =>
+    `<div class="bar bg-${h.label}" data-k="${i}" style="height:${Math.max(6, h.score * 1.4)}px"></div>`).join("");
+  $("hours").innerHTML = report.hours.map((h, i) => `<div>${i % 3 === 0 ? h.time.slice(11, 13) : ""}</div>`).join("");
+  document.querySelectorAll(".bar").forEach(b => b.onmouseenter = b.onclick = () => {
+    const h = report.hours[+b.dataset.k];
+    const v = h.visibility >= 1000 ? (h.visibility / 1000).toFixed(1) + " km" : Math.round(h.visibility) + " m";
+    $("hover").textContent = `${h.time.slice(11, 16)} · ${Math.round(h.temp)}°C (${t("feels")} ${Math.round(h.feels)}°C) · ${t("aqi")} ${h.aqi ?? "–"} · ${t("vis")} ${v} · ${t("score")} ${h.score}`;
+  });
+
+  $("advice").innerHTML = report.advice.map(a =>
+    `<div class="tip ${a.level}"><div class="ico">${ICON[a.type] || "ℹ️"}</div><div>${a[lang]}</div></div>`).join("");
+}
+
+async function load() {
+  const city = $("city").value || "delhi";
+  $("main").classList.add("loading");
+  $("hover").textContent = t("loading");
+  try {
+    const r = await fetch(`/api/forecast?city=${city}`);
+    if (!r.ok) throw new Error();
+    report = await r.json();
+    $("hover").textContent = "";
+  } catch (e) {
+    $("hover").textContent = t("error");
+  }
+  $("main").classList.remove("loading");
+  render();
+}
+
+$("en").onclick = () => { lang = "en"; localStorage.setItem("kohra-lang", lang); render(); };
+$("hi").onclick = () => { lang = "hi"; localStorage.setItem("kohra-lang", lang); render(); };
+$("city").onchange = load;
+$("sub").onsubmit = async e => {
+  e.preventDefault();
+  $("subMsg").textContent = "…";
+  try {
+    const r = await fetch("/api/subscribe", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({email: $("email").value, city: $("city").value})});
+    const d = await r.json();
+    $("subMsg").className = r.ok ? "good" : "avoid";
+    $("subMsg").textContent = r.ok ? d.message : d.error;
+  } catch (e) {
+    $("subMsg").className = "avoid";
+    $("subMsg").textContent = t("error");
+  }
+};
+
+(async () => {
+  try { cities = await (await fetch("/api/cities")).json(); } catch (e) { cities = [{id: "delhi", name: "Delhi", name_hi: "दिल्ली"}]; }
+  applyStatic();
+  $("city").value = "delhi";
+  load();
+})();
+</script>
+</body>
+</html>
