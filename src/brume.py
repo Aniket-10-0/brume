@@ -247,7 +247,7 @@ def email_summary(report):
     c = report["city"]
     now = report["now"]
     prof = report.get("profile", {"id": "normal", "en": "Everyone"})
-    title = f"Kohra daily brief for {c['name']}"
+    title = f"Brume daily brief for {c['name']}"
     if prof["id"] != "normal":
         title += f" ({prof['en']})"
     lines = [

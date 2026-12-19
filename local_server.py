@@ -9,12 +9,12 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
 
-import kohra
+import brume
 import weather
 
 IST = timezone(timedelta(hours=5, minutes=30))
 FIX = ROOT / "tests" / "fixtures"
-USE_FIXTURE = os.environ.get("KOHRA_FIXTURE") == "1"
+USE_FIXTURE = "1" in (os.environ.get("BRUME_FIXTURE"), os.environ.get("KOHRA_FIXTURE"))
 
 
 def report_for(city_id, profile="normal"):
@@ -23,10 +23,10 @@ def report_for(city_id, profile="normal"):
         a = json.loads((FIX / "delhi_air.json").read_text())
         now = datetime.fromisoformat(w["hourly"]["time"][7])
     else:
-        c = kohra.CITIES[city_id]
+        c = brume.CITIES[city_id]
         w, a = weather.fetch(c["lat"], c["lon"])
         now = datetime.now(IST).replace(tzinfo=None)
-    return kohra.build_report(city_id, w, a, now, profile)
+    return brume.build_report(city_id, w, a, now, profile)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -43,14 +43,14 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/":
             return self.send(200, (ROOT / "src" / "static" / "index.html").read_text(encoding="utf-8"), "text/html")
         if u.path == "/api/cities":
-            return self.send(200, [{"id": k, "name": v["name"], "name_hi": v["name_hi"], "lat": v["lat"], "lon": v["lon"]} for k, v in kohra.CITIES.items()])
+            return self.send(200, [{"id": k, "name": v["name"], "name_hi": v["name_hi"], "lat": v["lat"], "lon": v["lon"]} for k, v in brume.CITIES.items()])
         if u.path == "/api/profiles":
-            return self.send(200, [{"id": k, "en": v["en"], "hi": v["hi"]} for k, v in kohra.PROFILES.items()])
+            return self.send(200, [{"id": k, "en": v["en"], "hi": v["hi"]} for k, v in brume.PROFILES.items()])
         if u.path == "/api/forecast":
             q = parse_qs(u.query)
             city = q.get("city", ["delhi"])[0]
             profile = q.get("profile", ["normal"])[0]
-            if city not in kohra.CITIES or profile not in kohra.PROFILES:
+            if city not in brume.CITIES or profile not in brume.PROFILES:
                 return self.send(400, {"error": "Unknown city or profile."})
             try:
                 return self.send(200, report_for(city, profile))
@@ -69,5 +69,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
-    print(f"Kohra running at http://localhost:{port}  (fixture data: {USE_FIXTURE})")
+    print(f"Brume running at http://localhost:{port}  (fixture data: {USE_FIXTURE})")
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

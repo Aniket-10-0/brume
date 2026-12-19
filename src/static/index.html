@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kohra · Winter planner for North India</title>
-<meta name="description" content="Fog, cold and smog in one place. Kohra scores every hour of the next day and finds the safest time to step out, in English and Hindi.">
+<title>Brume · Winter air, hour by hour</title>
+<meta name="description" content="Fog, cold and smog in one place. Brume scores every hour of the next day and finds the safest time to step out, in English and Hindi.">
 <meta name="theme-color" content="#eef0f2">
-<meta property="og:title" content="Kohra · कोहरा">
+<meta property="og:title" content="Brume · Winter air, hour by hour">
 <meta property="og:description" content="The safest hours to step out today, from fog, cold and air quality. English and Hindi.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230f1216'/><circle cx='19' cy='12' r='5.5' fill='%23f2c46b'/><path d='M6 18h15M10 22.5h15M5 27h11' stroke='%23e9edf2' stroke-width='2.4' stroke-linecap='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <script>
 (function () {
-  var t = localStorage.getItem("kohra-theme");
+  var t = localStorage.getItem("brume-theme");
   if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.dataset.theme = t;
 })();
@@ -79,7 +79,7 @@ svg{flex:none}
 .brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
 .brand svg{width:40px;height:40px}
 .wordmark{display:flex;flex-direction:column;line-height:1}
-.wordmark b{font-family:"Tiro Devanagari Hindi",var(--serif);font-weight:400;font-size:27px;line-height:1.05}
+.wordmark b{font-family:var(--serif);font-weight:400;font-size:31px;line-height:.95;letter-spacing:-.01em}
 .wordmark span{font-size:10.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 button,select,input{font:inherit;color:inherit}
@@ -198,6 +198,52 @@ select option{background:var(--bg-top);color:var(--ink)}
 .w-note{margin:14px 0 0;font-size:12.5px;color:var(--faint)}
 .w-empty{color:var(--muted);font-size:15px}
 
+/* planner */
+.flabel{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:8px}
+.plan-controls{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end}
+.range{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.select.sm select{min-width:0;width:104px;height:40px;padding:0 30px 0 16px}
+.select.sm::after{right:14px}
+.plan-res{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.plan-time{font-family:var(--serif);font-size:clamp(42px,5.4vw,60px);line-height:1;margin-top:4px;white-space:nowrap}
+.plan-meta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--muted)}
+.plan-alt{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.plan-alt b{color:var(--ink2);font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin-top:22px;align-items:end;height:26px}
+.strip i{height:16px;border-radius:4px;background:var(--c);opacity:.35;transition:opacity .3s,height .3s var(--ease)}
+.strip i.off{opacity:.1}
+.strip i.on{opacity:1;height:26px}
+.strip-h{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:6px;font-variant-numeric:tabular-nums}
+
+/* carry */
+.carry{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.carry li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:11px 14px 11px 11px;border-radius:16px;background:var(--tile);border:1px solid var(--line)}
+.carry .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--x-bg);color:var(--x)}
+.carry b{display:block;font-size:14.5px;font-weight:600}
+.carry span{display:block;font-size:13px;color:var(--muted);line-height:1.45;margin-top:1px}
+.carry .high{--x:var(--avoid);--x-bg:var(--avoid-bg)}.carry .medium{--x:var(--okay);--x-bg:var(--okay-bg)}.carry .low{--x:var(--good);--x-bg:var(--good-bg)}
+
+/* compare */
+.cmp-sub{margin:-8px 0 16px;color:var(--muted);font-size:14px;line-height:1.55}
+.cmp-row{appearance:none;width:100%;display:grid;grid-template-columns:30px minmax(0,1.3fr) 120px minmax(0,.8fr) minmax(0,1fr) 96px;gap:14px;align-items:center;
+  padding:11px 14px;border:1px solid transparent;border-radius:16px;background:transparent;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:background .2s,border-color .2s}
+.cmp-row:hover{background:var(--tile);border-color:var(--line)}
+.cmp-row.cur{background:var(--tile);border-color:var(--line2)}
+.cmp-head{cursor:default;padding-top:0;padding-bottom:6px;font-size:11.5px;color:var(--faint);font-weight:500}
+.cmp-head:hover{background:transparent;border-color:transparent}
+.cmp-head .cmp-c{font-size:inherit;color:inherit}
+.cmp-rank{font-family:var(--serif);font-size:24px;line-height:1;color:var(--muted)}
+.cmp-city{font-weight:600;font-size:15px;min-width:0}
+.cmp-city small{display:none;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:2px}
+.cmp-spark{display:block;width:100%;max-width:120px;height:28px;color:var(--x)}
+.cmp-spark polyline{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.cmp-c{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-c b{color:var(--ink);font-weight:600}
+.cmp-row .pill{justify-self:end}
+.cmp-empty{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:18px;border:1px dashed var(--line2);color:var(--muted);font-size:14px}
+.safe{font-size:13.5px;color:var(--muted);text-align:center;max-width:26ch;line-height:1.5}
+.safe b{color:var(--ink);font-weight:600}
+
 /* timeline */
 .chart{position:relative;height:200px;margin-top:48px}
 .timeline{position:relative;z-index:1;padding-right:34px;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;align-items:end;height:100%}
@@ -285,6 +331,8 @@ html[lang="hi"] .cta h3{line-height:1.3}
 @media (max-width:920px){
   .hero{grid-template-columns:1fr;padding:32px;gap:30px}
   .s5,.s7{grid-column:1/-1}
+  .cmp-row{grid-template-columns:30px minmax(0,1.2fr) 100px minmax(0,1fr) 90px}
+  .cmp-c.win{display:none}
   .cta{grid-template-columns:1fr;padding:34px}
   .how{grid-template-columns:1fr}
 }
@@ -303,6 +351,11 @@ html[lang="hi"] .cta h3{line-height:1.3}
   .temp{font-size:76px}
   .w-time{font-size:27px}
   .w-side{flex-direction:column;align-items:flex-end;gap:6px}
+  .cmp-row{grid-template-columns:24px minmax(0,1fr) auto;gap:12px;padding:11px 10px}
+  .cmp-sp,.cmp-c{display:none}
+  .cmp-city small{display:block}
+  .plan-controls{gap:14px}
+  .strip{gap:2px}
   .chart{height:160px}
   .timeline,.hours{gap:2px;padding-right:30px}
   .bar{border-radius:4px 4px 2px 2px}
@@ -323,13 +376,13 @@ html[lang="hi"] .cta h3{line-height:1.3}
 
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="./" aria-label="Kohra home">
+    <a class="brand" href="./" aria-label="Brume home">
       <svg viewBox="0 0 40 40" aria-hidden="true">
         <rect width="40" height="40" rx="12" fill="var(--ink)"/>
         <circle cx="24" cy="15" r="6.5" fill="#f2c46b"/>
         <path d="M8 22.5h18M13 28h18M7 33.5h13" stroke="var(--bg-top)" stroke-width="2.8" stroke-linecap="round"/>
       </svg>
-      <span class="wordmark"><b>कोहरा</b><span lang="en">Kohra</span></span>
+      <span class="wordmark"><b lang="en">Brume</b><span data-i="tagline"></span></span>
     </a>
     <div class="controls">
       <label class="select"><span class="sr" data-i="cityLabel"></span>
@@ -362,6 +415,7 @@ html[lang="hi"] .cta h3{line-height:1.3}
           <svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
           <span data-i="copy"></span>
         </button>
+        <button id="listen" class="btn" type="button" hidden></button>
         <button id="retry" class="btn" type="button" hidden><span data-i="retry"></span></button>
       </div>
     </div>
@@ -378,6 +432,7 @@ html[lang="hi"] .cta h3{line-height:1.3}
       <div class="scale">
         <span class="avoid"><i></i>0–44</span><span class="okay"><i></i>45–69</span><span class="good"><i></i>70–100</span>
       </div>
+      <div class="safe" id="safe"></div>
     </div>
   </section>
 
@@ -404,6 +459,26 @@ html[lang="hi"] .cta h3{line-height:1.3}
       <p class="w-note" data-i="wNote"></p>
     </section>
 
+    <section class="card s7" id="planner">
+      <div class="card-h"><h2 data-i="planT"></h2></div>
+      <div class="plan-controls">
+        <div><span class="flabel" data-i="planFor"></span><div class="seg" id="planDur" role="group"></div></div>
+        <div><span class="flabel" data-i="planBetween"></span>
+          <div class="range">
+            <label class="select sm"><span class="sr" data-i="planFromL"></span><select id="planFrom"></select></label>
+            <span>–</span>
+            <label class="select sm"><span class="sr" data-i="planToL"></span><select id="planTo"></select></label>
+          </div>
+        </div>
+      </div>
+      <div id="planOut"></div>
+    </section>
+
+    <section class="card s5">
+      <div class="card-h"><h2 data-i="carryT"></h2></div>
+      <ul class="carry" id="carry"></ul>
+    </section>
+
     <section class="card full">
       <div class="card-h">
         <h2 data-i="next24"></h2>
@@ -427,6 +502,12 @@ html[lang="hi"] .cta h3{line-height:1.3}
     <section class="card full">
       <div class="card-h"><h2 data-i="headsup"></h2></div>
       <div class="tips" id="advice"></div>
+    </section>
+
+    <section class="card full" id="compare">
+      <div class="card-h"><h2 data-i="cmpT"></h2></div>
+      <p class="cmp-sub" id="cmpSub"></p>
+      <div id="cmpList"></div>
     </section>
 
     <section class="cta" id="alerts">
@@ -482,6 +563,28 @@ html[lang="hi"] .cta h3{line-height:1.3}
 <script>
 const T = {
   en: {
+    tagline: "Winter air, hour by hour",
+    listen: "Listen", stop: "Stop", to: "to",
+    safe: n => `<b>${n} of 24 hours</b> are okay to be outside`,
+    planT: "Plan an outing", planFor: "For how long", planBetween: "Between", planFromL: "From", planToL: "Until",
+    hrs: n => `${n} h`, planBest: "Best time for you", planNone: "No stretch that long fits these hours. Try a shorter outing or a wider range.",
+    planMain: (k, v) => `Main risk: ${k} (−${v})`, planClear: "No major risks in this stretch", outing: "Outing", planAlt: "Next best",
+    carryT: "What to carry",
+    carry: {
+      mask: ["N95 mask", (v, t) => `AQI peaks at ${v} around ${t}`],
+      windows: ["Keep windows shut", n => `Air stays above AQI 200 for ${n} hours`],
+      layers: ["Warm layers", (v, t) => `Feels as cold as ${v}°C around ${t}`],
+      gloves: ["Cap, gloves and scarf", () => "Cover your head, ears and hands in the cold hours"],
+      lights: ["Low-beam headlights", (v, t) => `Visibility drops to ${v} m around ${t}. Leave 15 minutes early`],
+      torch: ["Torch or reflective band", () => "If you walk or cycle in dense fog"],
+      inhaler: ["Inhaler", () => "Keep it with you whenever you step out"],
+      umbrella: ["Umbrella", t => `Rain expected around ${t}`],
+      none: ["Nothing special", () => "Clean air and mild weather. Enjoy the day"]
+    },
+    cmpT: "Compare cities", cmpBtn: "Compare all cities", cmpLoading: "Checking every city…",
+    cmpSub: p => `Outdoor score right now in every city, for ${p}. Tap a city to open it.`,
+    cmpHead: ["City", "Next 24 hours", "AQI now", "Best walk", "Score now"], cmpWalk: "walk",
+    cmpFail: "Could not load the other cities. Try again in a minute.",
     for: "Planning for", near: "Near me", cityLabel: "City", nowShort: "Now", bestMark: "Best for a walk",
     share: "Share on WhatsApp", copy: "Copy link", copied: "Link copied", retry: "Try again",
     heroLabel: "Best time to step out today", heroNone: "No safe window outdoors in the next 24 hours",
@@ -507,7 +610,7 @@ const T = {
     mScore: "Score", mAqi: "AQI", mFog: "Fog", mFeels: "Feels",
     lgFog: ["Clear", "Haze", "Fog", "Dense fog"], lgFeels: ["15°+", "10–15°", "5–10°", "Below 5°"],
     wNote: "Each window is the highest-scoring stretch inside the hours that activity usually happens.",
-    addCal: "Add to calendar", calDesc: c => `Best window in ${c} today, picked by Kohra from fog, cold and air quality.`,
+    addCal: "Add to calendar", calDesc: c => `Best window in ${c} today, picked by Brume from fog, cold and air quality.`,
     noWindow: "No window found in the next 24 hours.",
     score: "score", loading: "Loading forecast…", error: "Could not load the forecast. Try again in a minute.",
     how: "How it works", formula: "Every hour starts at 100 and loses points:",
@@ -518,6 +621,28 @@ const T = {
     footer: "Weather and air-quality data from Open-Meteo. Made in Delhi for WeMakeDevs × AWS Winter Hacks 2026."
   },
   hi: {
+    tagline: "सर्दियों की हवा, हर घंटे",
+    listen: "सुनें", stop: "रोकें", to: "से",
+    safe: n => `24 में से <b>${n} घंटे</b> बाहर जाने लायक हैं`,
+    planT: "बाहर जाने की योजना", planFor: "कितनी देर", planBetween: "किस समय के बीच", planFromL: "से", planToL: "तक",
+    hrs: n => `${n} घंटे`, planBest: "आपके लिए सबसे अच्छा समय", planNone: "इन घंटों में इतना लंबा समय नहीं मिला। कम समय या बड़ा दायरा चुनें।",
+    planMain: (k, v) => `मुख्य जोखिम: ${k} (−${v})`, planClear: "इस समय कोई बड़ा जोखिम नहीं", outing: "बाहर जाना", planAlt: "दूसरा सबसे अच्छा",
+    carryT: "साथ क्या रखें",
+    carry: {
+      mask: ["N95 मास्क", (v, t) => `${t} के आसपास AQI ${v} तक`],
+      windows: ["खिड़कियाँ बंद रखें", n => `${n} घंटे हवा AQI 200 से ऊपर रहेगी`],
+      layers: ["गर्म कपड़ों की परतें", (v, t) => `${t} के आसपास ठंड ${v}°C जैसी`],
+      gloves: ["टोपी, दस्ताने और मफ़लर", () => "ठंडे घंटों में सिर, कान और हाथ ढकें"],
+      lights: ["लो बीम हेडलाइट", (v, t) => `${t} के आसपास दृश्यता ${v} मीटर। 15 मिनट पहले निकलें`],
+      torch: ["टॉर्च या रिफ़्लेक्टिव पट्टी", () => "घने कोहरे में पैदल या साइकिल से जाएँ तो"],
+      inhaler: ["इनहेलर", () => "बाहर जाते समय हमेशा साथ रखें"],
+      umbrella: ["छाता", t => `${t} के आसपास बारिश की संभावना`],
+      none: ["कुछ खास नहीं", () => "साफ़ हवा और हल्का मौसम। दिन का मज़ा लें"]
+    },
+    cmpT: "शहरों की तुलना", cmpBtn: "सभी शहरों की तुलना करें", cmpLoading: "हर शहर देख रहे हैं…",
+    cmpSub: p => `हर शहर का अभी का स्कोर, ${p} के लिए। किसी शहर को खोलने के लिए उस पर टैप करें।`,
+    cmpHead: ["शहर", "अगले 24 घंटे", "अभी AQI", "सैर का समय", "अभी स्कोर"], cmpWalk: "सैर",
+    cmpFail: "बाकी शहर लोड नहीं हो सके। एक मिनट बाद फिर कोशिश करें।",
     for: "किसके लिए", near: "मेरे पास", cityLabel: "शहर", nowShort: "अभी", bestMark: "सैर का सबसे अच्छा समय",
     share: "WhatsApp पर भेजें", copy: "लिंक कॉपी करें", copied: "लिंक कॉपी हो गया", retry: "फिर कोशिश करें",
     heroLabel: "आज बाहर निकलने का सबसे अच्छा समय", heroNone: "अगले 24 घंटे में बाहर जाने का कोई सुरक्षित समय नहीं",
@@ -543,7 +668,7 @@ const T = {
     mScore: "स्कोर", mAqi: "AQI", mFog: "कोहरा", mFeels: "ठंड",
     lgFog: ["साफ़", "धुंध", "कोहरा", "घना कोहरा"], lgFeels: ["15°+", "10–15°", "5–10°", "5° से कम"],
     wNote: "हर समय उस गतिविधि के आम घंटों में से सबसे ज़्यादा स्कोर वाला हिस्सा है।",
-    addCal: "कैलेंडर में जोड़ें", calDesc: c => `${c} में आज का सबसे अच्छा समय, कोहरे, ठंड और हवा के आधार पर Kohra ने चुना।`,
+    addCal: "कैलेंडर में जोड़ें", calDesc: c => `${c} में आज का सबसे अच्छा समय, कोहरे, ठंड और हवा के आधार पर Brume ने चुना।`,
     noWindow: "अगले 24 घंटे में कोई समय नहीं मिला।",
     score: "स्कोर", loading: "पूर्वानुमान लोड हो रहा है…", error: "पूर्वानुमान लोड नहीं हो सका। एक मिनट बाद फिर कोशिश करें।",
     how: "यह कैसे काम करता है", formula: "हर घंटा 100 से शुरू होता है और अंक कटते हैं:",
@@ -571,8 +696,17 @@ const P = {
   elders: '<circle cx="10" cy="4.5" r="2.2"/><path d="M10 7.5V14l-3 7M10 14l3.5 7M10 9.5l-3.5 3M10 9.5l4.5 2.5M17.5 13v8M17.5 13a2 2 0 0 0-3-1"/>',
   cal: '<rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18M12 13.5v5M9.5 16h5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  moon: '<path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.6 6.6 0 0 0 10 10z"/>'
+  moon: '<path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.6 6.6 0 0 0 10 10z"/>',
+  speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
+  mask: '<path d="M3 9c3 0 5-2 9-2s6 2 9 2v3c0 4-4 7-9 7s-9-3-9-7z"/><path d="M7.5 11.5h9M8.5 14.5h7"/>',
+  windows: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9 13h6v4H9z"/>',
+  layers: '<path d="M8.5 3 4 6v15h5v-7h6v7h5V6l-4.5-3L12 6z"/>',
+  torch: '<path d="M8 3h8l-2 6v11a2 2 0 0 1-4 0V9z"/><path d="M12 13v2"/>',
+  umbrella: '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v7a2 2 0 0 0 4 0"/>',
+  check: '<path d="m5 12 5 5 9-10"/>'
 };
+P.gloves = P.cold; P.lights = P.morning; P.inhaler = P.profile; P.none = P.check;
 P.asthma = P.air;
 const ico = (k, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || P.clear}</svg>`;
 
@@ -581,10 +715,14 @@ const BAND_C = {good: "var(--good)", moderate: "#b7a41f", sensitive: "var(--okay
 const RISK_ICON = {air: "air", fog: "fog", cold: "cold", clear: "clear", profile: "profile"};
 const C = 552.9;
 
-let lang = localStorage.getItem("kohra-lang") === "hi" ? "hi" : "en";
-let metric = localStorage.getItem("kohra-metric") || "score";
-let profile = localStorage.getItem("kohra-profile") || "normal";
+let lang = localStorage.getItem("brume-lang") === "hi" ? "hi" : "en";
+let metric = localStorage.getItem("brume-metric") || "score";
+let profile = localStorage.getItem("brume-profile") || "normal";
 let report = null, cities = [], profiles = [], sel = 0, loadedAt = 0, shownScore = 0, reqId = 0;
+let planDur = +localStorage.getItem("brume-plan-dur") || 2;
+let planFrom = localStorage.getItem("brume-plan-from") ?? "6", planTo = localStorage.getItem("brume-plan-to") ?? "22";
+planFrom = +planFrom; planTo = +planTo;
+let cmp = {key: null, rows: null, at: 0, busy: false};
 
 const $ = id => document.getElementById(id);
 const pad = h => String(h).padStart(2, "0") + ":00";
@@ -624,7 +762,7 @@ function toast(msg) {
 
 function setTheme(th) {
   document.documentElement.dataset.theme = th;
-  localStorage.setItem("kohra-theme", th);
+  localStorage.setItem("brume-theme", th);
   document.querySelector('meta[name="theme-color"]').content = th === "dark" ? "#10141a" : "#eef0f2";
   $("theme").innerHTML = ico(th === "dark" ? "sun" : "moon");
 }
@@ -650,7 +788,7 @@ function applyStatic() {
   document.querySelectorAll("#profiles button").forEach(b => b.onclick = () => {
     if (b.dataset.p === profile) return;
     profile = b.dataset.p;
-    localStorage.setItem("kohra-profile", profile);
+    localStorage.setItem("brume-profile", profile);
     applyStatic();
     load();
   });
@@ -678,7 +816,7 @@ function heroData() {
     who: `${cityName()} · ${report.profile[lang]}`,
     label: ok ? t("heroLabel") : t("heroNone"),
     time: ok ? `${pad(ex.start_hour)} – ${pad(ex.end_hour)}` : "—",
-    ok, risks
+    ok, risks, win: ok ? ex : null
   };
 }
 
@@ -744,6 +882,9 @@ function render() {
   $("summary").textContent = summary(h.ok);
   $("risks").innerHTML = h.risks.map(r => `<span class="risk ${r.level}">${ico(r.type)}${esc(r.text)}</span>`).join("");
   $("retry").hidden = true;
+  if (canSpeak && !speechSynthesis.speaking) setListenBtn(false);
+  const safeN = report.hours.filter(x => x.score >= 45).length;
+  $("safe").innerHTML = t("safe")(safeN);
 
   const n = report.now;
   setAtmosphere(n);
@@ -789,7 +930,10 @@ function render() {
     </div>`).join("") : `<div class="w-empty">${esc(t("noWindow"))}</div>`;
   document.querySelectorAll("[data-cal]").forEach(b => b.onclick = () => addToCalendar(report.windows[+b.dataset.cal]));
 
+  renderPlanner();
+  renderCarry();
   renderTimeline();
+  renderCompare();
   $("advice").innerHTML = report.advice.map(a =>
     `<div class="tip ${esc(a.level)}"><div class="tip-h"><div class="ico">${ico(RISK_ICON[a.type] || "clear")}</div><span class="lvl">${esc(t("level")[a.level] || "")}</span></div><div>${esc(a[lang])}</div></div>`).join("");
 }
@@ -878,20 +1022,188 @@ function select(i) {
     </div>`;
 }
 
+const hourOf = x => +x.time.slice(11, 13);
+const inRange = (h, a, b) => a < b ? h >= a && h < b : a === b ? true : h >= a || h < b;
+
+function renderPlanner() {
+  $("planDur").innerHTML = [1, 2, 3, 4].map(n =>
+    `<button type="button" data-d="${n}" class="${n === planDur ? "on" : ""}" aria-pressed="${n === planDur}">${esc(t("hrs")(n))}</button>`).join("");
+  $("planDur").querySelectorAll("button").forEach(b => b.onclick = () => {
+    planDur = +b.dataset.d; localStorage.setItem("brume-plan-dur", planDur); renderPlanner();
+  });
+  const opts = (sel, from) => Array.from({length: 24}, (_, i) => {
+    const v = from ? i : i + 1;
+    return `<option value="${v % 24}" ${v % 24 === sel ? "selected" : ""}>${pad(v === 24 ? 24 : v)}</option>`;
+  }).join("");
+  $("planFrom").innerHTML = opts(planFrom, true);
+  $("planTo").innerHTML = opts(planTo, false);
+  const hs = report.hours;
+  let best = null;
+  for (let i = 0; i + planDur <= hs.length; i++) {
+    const block = hs.slice(i, i + planDur);
+    if (!block.every(x => inRange(hourOf(x), planFrom, planTo))) continue;
+    const avg = Math.round(block.reduce((a, x) => a + x.score, 0) / planDur);
+    if (!best || avg > best.avg) best = {i, avg, block};
+  }
+  let alt = null;
+  if (best) for (let i = 0; i + planDur <= hs.length; i++) {
+    if (i + planDur > best.i && i < best.i + planDur) continue;
+    const block = hs.slice(i, i + planDur);
+    if (!block.every(x => inRange(hourOf(x), planFrom, planTo))) continue;
+    const avg = Math.round(block.reduce((a, x) => a + x.score, 0) / planDur);
+    if (!alt || avg > alt.avg) alt = {i, avg, block};
+  }
+  const strip = hs.map((x, i) => {
+    const on = best && i >= best.i && i < best.i + planDur, off = !inRange(hourOf(x), planFrom, planTo);
+    return `<i class="${on ? "on" : off ? "off" : ""}" style="--c:${COLOR[x.label]}" title="${hhmm(x)} · ${esc(t("score"))} ${x.score}"></i>`;
+  }).join("");
+  const stripH = `<div class="strip-h"><span>${hhmm(hs[0])}</span><span>${hhmm(hs[Math.floor(hs.length / 2)])}</span><span>${hhmm(hs[hs.length - 1])}</span></div>`;
+  if (!best) {
+    $("planOut").innerHTML = `<div class="plan-res"><div class="w-empty">${esc(t("planNone"))}</div></div><div class="strip">${strip}</div>${stripH}`;
+    return;
+  }
+  const pen = {air: 0, cold: 0, fog: 0};
+  best.block.forEach(x => { for (const k in pen) pen[k] += (x.penalties || {})[k] || 0; });
+  const [mk, mv] = Object.entries(pen).sort((a, b) => b[1] - a[1])[0];
+  const avgPen = Math.round(mv / planDur);
+  const label = best.avg >= 70 ? "good" : best.avg >= 45 ? "okay" : "avoid";
+  const sh = hourOf(best.block[0]), eh = (hourOf(best.block[planDur - 1]) + 1) % 24;
+  const w = {activity: "outing", en: T.en.outing, hi: T.hi.outing, start: best.block[0].time, start_hour: sh, end_hour: eh, score: best.avg};
+  $("planOut").innerHTML = `
+    <div class="plan-res">
+      <div>
+        <div class="w-what">${esc(t("planBest"))}</div>
+        <div class="plan-time">${pad(sh)} – ${pad(eh)}</div>
+        <div class="plan-meta"><span class="pill ${label}">${esc(t("score"))} ${best.avg}</span>
+          <span>${esc(avgPen ? t("planMain")(t({air: "pAir", cold: "pCold", fog: "pFog"}[mk]), avgPen) : t("planClear"))}</span></div>
+      </div>
+      <button type="button" class="btn" id="planCal">${ico("cal")}<span>${esc(t("addCal"))}</span></button>
+    </div>
+    ${alt ? `<div class="plan-alt">${esc(t("planAlt"))}: <b>${pad(hourOf(alt.block[0]))} – ${pad((hourOf(alt.block[planDur - 1]) + 1) % 24)}</b> · ${esc(t("score"))} ${alt.avg}</div>` : ""}
+    <div class="strip">${strip}</div>${stripH}`;
+  $("planCal").onclick = () => addToCalendar(w);
+}
+
+function renderCarry() {
+  const hs = report.hours, items = [];
+  const top = (key, cmp) => hs.filter(x => x[key] != null).reduce((a, x) => a == null || cmp(x[key], a[key]) ? x : a, null);
+  const aq = top("aqi", (x, a) => x > a), cold = top("feels", (x, a) => x < a), fog = top("visibility", (x, a) => x < a);
+  const strict = profile !== "normal";
+  if (aq && aq.aqi > (strict ? 100 : 150)) items.push(["mask", aq.aqi > 200 ? "high" : "medium", [aq.aqi, hhmm(aq)]]);
+  if (profile === "asthma" && aq && aq.aqi > 100) items.push(["inhaler", "high", []]);
+  const bad = hs.filter(x => x.aqi != null && x.aqi > 200).length;
+  if (bad >= 3) items.push(["windows", "medium", [bad]]);
+  if (cold && cold.feels < 12) items.push(["layers", cold.feels < 5 ? "high" : "medium", [Math.round(cold.feels), hhmm(cold)]]);
+  if (cold && cold.feels < 6) items.push(["gloves", "medium", []]);
+  if (fog && fog.visibility < 1000) items.push(["lights", fog.visibility < 200 ? "high" : "medium", [Math.round(fog.visibility), hhmm(fog)]]);
+  if (fog && fog.visibility < 200) items.push(["torch", "medium", []]);
+  const rain = hs.find(x => x.code != null && ((x.code >= 51 && x.code <= 67) || (x.code >= 80 && x.code <= 82) || x.code >= 95));
+  if (rain) items.push(["umbrella", "medium", [hhmm(rain)]]);
+  if (!items.length) items.push(["none", "low", []]);
+  const rank = {high: 0, medium: 1, low: 2};
+  items.sort((a, b) => rank[a[1]] - rank[b[1]]);
+  $("carry").innerHTML = items.slice(0, 4).map(([k, lvl, args]) => {
+    const [title, why] = t("carry")[k];
+    return `<li class="${lvl}"><div class="ico">${ico(k)}</div><div><b>${esc(title)}</b><span>${esc(why(...args))}</span></div></li>`;
+  }).join("");
+}
+
+async function pool(items, n, fn) {
+  const out = new Array(items.length);
+  let i = 0;
+  await Promise.all(Array.from({length: Math.min(n, items.length)}, async () => {
+    while (i < items.length) { const k = i++; out[k] = await fn(items[k]); }
+  }));
+  return out;
+}
+
+async function runCompare() {
+  if (cmp.busy) return;
+  cmp.busy = true;
+  const key = profile;
+  renderCompare();
+  const rows = await pool(cities, 4, c =>
+    fetch(`/api/forecast?city=${encodeURIComponent(c.id)}&profile=${encodeURIComponent(key)}`).then(r => r.ok ? r.json() : null).catch(() => null));
+  cmp = {key, rows: rows.filter(Boolean), at: Date.now(), busy: false};
+  if (!cmp.rows.length) { cmp.rows = null; toast(t("cmpFail")); }
+  renderCompare();
+}
+
+function spark(hs) {
+  const pts = hs.map((x, i) => `${(i / (hs.length - 1) * 118 + 1).toFixed(1)},${(27 - x.score / 100 * 26).toFixed(1)}`).join(" ");
+  return `<svg class="cmp-spark" viewBox="0 0 120 28" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+}
+
+function renderCompare() {
+  if (!report) return;
+  const pr = profiles.find(p => p.id === profile);
+  $("cmpSub").textContent = t("cmpSub")(pr ? pr[lang] : "");
+  const fresh = cmp.rows && cmp.key === profile && Date.now() - cmp.at < 30 * 60e3;
+  if (cmp.busy) { $("cmpList").innerHTML = `<div class="cmp-empty">${esc(t("cmpLoading"))}</div>`; return; }
+  if (!fresh) {
+    $("cmpList").innerHTML = `<div class="cmp-empty"><span>${esc(cities.length)} ${esc(lang === "hi" ? "शहर" : "cities")}</span><button type="button" class="btn solid" id="cmpBtn">${esc(t("cmpBtn"))}</button></div>`;
+    $("cmpBtn").onclick = runCompare;
+    return;
+  }
+  const rows = [...cmp.rows].sort((a, b) => b.now.score - a.now.score || (a.now.aqi ?? 999) - (b.now.aqi ?? 999));
+  const H = t("cmpHead");
+  $("cmpList").innerHTML = `<div class="cmp-row cmp-head" aria-hidden="true"><span></span><span>${esc(H[0])}</span><span class="cmp-sp">${esc(H[1])}</span><span class="cmp-c">${esc(H[2])}</span><span class="cmp-c win">${esc(H[3])}</span><span style="justify-self:end">${esc(H[4])}</span></div>` +
+    rows.map((r, i) => {
+      const n = r.now, ex = r.windows.find(w => w.activity === "exercise");
+      const name = lang === "hi" ? r.city.name_hi : r.city.name;
+      const win = ex ? `${pad(ex.start_hour)}–${pad(ex.end_hour)}` : "–";
+      return `<button type="button" class="cmp-row ${r.city.id === report.city.id ? "cur" : ""}" data-city="${esc(r.city.id)}">
+        <span class="cmp-rank">${i + 1}</span>
+        <span class="cmp-city">${esc(name)}<small>AQI ${n.aqi ?? "–"} · ${esc(t("cmpWalk"))} ${win}</small></span>
+        <span class="cmp-sp ${n.label}">${spark(r.hours)}</span>
+        <span class="cmp-c"><b>${n.aqi ?? "–"}</b> ${esc(t("band")[n.aqi_band] || "")}</span>
+        <span class="cmp-c win"><b>${win}</b></span>
+        <span class="pill ${n.label}">${n.score}</span>
+      </button>`;
+    }).join("");
+  $("cmpList").querySelectorAll("[data-city]").forEach(b => b.onclick = () => {
+    $("city").value = b.dataset.city;
+    applyStatic();
+    load();
+    $("hero").scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "start"});
+  });
+}
+
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+function setListenBtn(on) {
+  $("listen").innerHTML = `${ico(on ? "stop" : "speaker")}<span>${esc(t(on ? "stop" : "listen"))}</span>`;
+  $("listen").setAttribute("aria-pressed", on);
+}
+function listen() {
+  if (speechSynthesis.speaking) { speechSynthesis.cancel(); setListenBtn(false); return; }
+  if (!report) return;
+  const h = heroData();
+  const time = h.win ? (lang === "hi" ? `${pad(h.win.start_hour)} से ${pad(h.win.end_hour)} तक` : `${pad(h.win.start_hour)} to ${pad(h.win.end_hour)}`) : "";
+  const text = [h.who, h.label + (time ? ": " + time : ""), summary(h.ok), ...h.risks.map(r => r.text)].join(". ").replace(/·/g, ",");
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+  const vs = speechSynthesis.getVoices();
+  u.voice = vs.find(v => v.lang.replace("_", "-").toLowerCase() === u.lang.toLowerCase()) || vs.find(v => v.lang.toLowerCase().startsWith(lang)) || null;
+  u.rate = .95;
+  u.onend = u.onerror = () => setListenBtn(false);
+  setListenBtn(true);
+  speechSynthesis.speak(u);
+}
+
 function addToCalendar(w) {
   const start = new Date(w.start + ":00+05:30");
   const end = new Date(start.getTime() + windowLen(w) * 3600e3);
   const f = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kohra//Winter planner//EN", "BEGIN:VEVENT",
-    `UID:kohra-${w.activity}-${f(start)}@kohra`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
-    `SUMMARY:${w[lang]} · Kohra (${t("score")} ${w.score})`,
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brume//Winter planner//EN", "BEGIN:VEVENT",
+    `UID:brume-${w.activity}-${f(start)}@brume`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
+    `SUMMARY:${w[lang]} · Brume (${t("score")} ${w.score})`,
     `DESCRIPTION:${t("calDesc")(cityName()).replace(/[,;]/g, m => "\\" + m)}`,
     `LOCATION:${cityName()}`, "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([ics], {type: "text/calendar"}));
-  a.download = `kohra-${w.activity}.ics`;
+  a.download = `brume-${w.activity}.ics`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -899,7 +1211,7 @@ function addToCalendar(w) {
 async function load() {
   const city = $("city").value || "delhi";
   const id = ++reqId;
-  localStorage.setItem("kohra-city", city);
+  localStorage.setItem("brume-city", city);
   $("main").classList.add("loading");
   $("hero").classList.add("loading");
   try {
@@ -919,14 +1231,24 @@ async function load() {
   render();
 }
 
-$("en").onclick = () => { lang = "en"; localStorage.setItem("kohra-lang", lang); render(); };
-$("hi").onclick = () => { lang = "hi"; localStorage.setItem("kohra-lang", lang); render(); };
+const setLang = l => {
+  lang = l;
+  localStorage.setItem("brume-lang", lang);
+  if (canSpeak && speechSynthesis.speaking) speechSynthesis.cancel();
+  if (canSpeak) setListenBtn(false);
+  render();
+};
+$("en").onclick = () => setLang("en");
+$("hi").onclick = () => setLang("hi");
+$("planFrom").onchange = e => { planFrom = +e.target.value; localStorage.setItem("brume-plan-from", planFrom); if (report) renderPlanner(); };
+$("planTo").onchange = e => { planTo = +e.target.value; localStorage.setItem("brume-plan-to", planTo); if (report) renderPlanner(); };
+if (canSpeak) { $("listen").hidden = false; setListenBtn(false); $("listen").onclick = listen; }
 $("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 $("city").onchange = () => { applyStatic(); load(); };
 $("retry").onclick = load;
 document.querySelectorAll("#metric button").forEach(b => b.onclick = () => {
   metric = b.dataset.m;
-  localStorage.setItem("kohra-metric", metric);
+  localStorage.setItem("brume-metric", metric);
   applyStatic();
   if (report) renderTimeline();
 });
@@ -934,7 +1256,7 @@ $("share").onclick = () => {
   if (!report) return;
   const h = heroData();
   const tips = report.advice.slice(0, 2).map(a => "• " + a[lang]).join("\n");
-  const text = `🌫️ Kohra · ${h.who}\n${h.label}: ${h.time}\n${h.risks.map(r => r.text).join(" · ")}\n${tips}\n${shareUrl()}`;
+  const text = `🌫️ Brume · ${h.who}\n${h.label}: ${h.time}\n${h.risks.map(r => r.text).join(" · ")}\n${tips}\n${shareUrl()}`;
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 };
 $("copy").onclick = async () => {
@@ -997,7 +1319,7 @@ document.addEventListener("visibilitychange", () => {
   profiles = Array.isArray(ps) && ps.length ? ps : [{id: "normal", en: "Everyone", hi: "सभी"}];
   if (profiles.some(p => p.id === q.get("profile"))) profile = q.get("profile");
   if (!profiles.some(p => p.id === profile)) profile = "normal";
-  const want = [q.get("city"), localStorage.getItem("kohra-city"), "delhi"].find(c => cities.some(x => x.id === c));
+  const want = [q.get("city"), localStorage.getItem("brume-city"), "delhi"].find(c => cities.some(x => x.id === c));
   applyStatic();
   $("city").value = want || cities[0].id;
   applyStatic();

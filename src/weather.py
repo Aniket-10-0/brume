@@ -10,7 +10,7 @@ AIR_VARS = "pm2_5,pm10,us_aqi"
 
 def _get(url, params, timeout=8):
     full = f"{url}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(full, headers={"User-Agent": "kohra/1.0"})
+    req = urllib.request.Request(full, headers={"User-Agent": "brume/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode())
 
