@@ -17,11 +17,10 @@ On screen: the hero, with Delhi selected.
 
 ## 1:05 – 1:50 · Planning features
 
-- **Plan an outing:** choose *3 h*, *between 08:00 and 20:00*. "It finds the best three hours and tells me the main risk." Click **Add to calendar**.
-- **What to carry:** "N95 mask, low-beam headlights, gloves, each with a reason."
-- **Compare cities:** click **Compare all cities**, then tap a city to open it.
+- Open **Plan your own outing**, choose *3 h*, *between 08:00 and 20:00*. "It finds the best three hours and tells me the main risk." Click **Add to calendar**.
+- Under **Heads up**, point at **Take with you**: "N95 mask, low-beam headlights, gloves, picked from the forecast."
 - Switch to **हिं**, then click **सुनें** (Listen) for a few seconds: "My grandparents can listen in Hindi."
-- Tap **Share on WhatsApp**: "The link opens the same city, profile and language."
+- Tap **Share** on your phone and pick WhatsApp: "The link opens the same city, profile and language."
 
 ## 1:50 – 2:45 · Where AWS fits (must be on screen)
 

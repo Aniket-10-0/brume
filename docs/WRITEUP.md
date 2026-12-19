@@ -15,12 +15,11 @@ Brume combines hourly visibility, feels-like temperature and air quality (US AQI
 - gives short, practical advice in **English and Hindi** (N95 masks, fog driving, layering for cold)
 - shows a 24-hour timeline you can switch between the outdoor score, AQI, fog and feels-like temperature, and explains each score as its air, cold and fog deductions
 - **plans an outing**: pick a duration and a time range ("2 hours, between 6 AM and 10 PM") and it finds the best stretch, its main risk and the next best option, and adds it to your calendar
-- builds a **what to carry** checklist from the forecast (N95 mask, layers, gloves, headlights, torch, inhaler, umbrella), each with the reason
-- **compares all 10 cities** by their outdoor score right now
+- lists **what to take with you** from the forecast (N95 mask, layers, gloves, headlights, torch, inhaler, umbrella)
 - **reads the brief aloud** in English or Hindi, so elders can listen instead of read
 - sends a **daily 6 AM email brief** to anyone who subscribes, filtered by their city and health profile
 
-It needs no login and no app install, works on mobile, has light and dark themes, and the Hindi option and read-aloud make it usable for parents and grandparents too. Share links keep the city, profile and language, so a WhatsApp forward opens exactly the same view.
+It needs no login and no app install, works on mobile, has light and dark themes, and the Hindi option and read-aloud make it usable for parents and grandparents too. One Share button opens the phone's share sheet, and the link keeps the city, profile and language, so a forwarded brief opens exactly the same view.
 
 ## Where AWS fits
 

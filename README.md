@@ -20,12 +20,11 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds
 - Headline with the best time to step out, the main risks, and a one-line summary of the day ("Fog clears by 08:00. Air is worst at 00:00…")
 - **Why this score:** the current score broken down into its air, cold and fog deductions, so the number is never a black box
 - 24-hour timeline you can switch between outdoor score, AQI, fog and feels-like temperature, with the best walking window highlighted. Hover, tap or use the arrow keys to inspect any hour
-- **Plan an outing:** pick how long (1 to 4 hours) and between which hours, and Brume finds the best stretch, names its main risk and suggests the next best time
-- **What to carry:** a checklist built from the forecast: N95 mask, warm layers, gloves, low-beam headlights, torch, inhaler (asthma profile) or umbrella, each with the reason
-- **Compare cities:** rank all 10 cities by their outdoor score right now, with a 24-hour sparkline, current AQI and best walking time. Tap one to open it
+- **Plan your own outing:** under the best times, pick how long (1 to 4 hours) and between which hours. Brume finds the best stretch, names its main risk and suggests the next best time
+- **Take with you:** items picked from the forecast and shown under the advice: N95 mask, warm layers, gloves, low-beam headlights, torch, inhaler (asthma profile) or umbrella
 - **Listen:** reads the day's brief aloud in English or Hindi (Web Speech API), for elders and anyone who would rather hear it
 - **Add to calendar:** download any best window or planned outing as an `.ics` event
-- **Share on WhatsApp** or copy a link. Links keep the city, health profile and language, so family opens the same view
+- **Share:** one button opens your phone's share sheet (WhatsApp, Telegram, SMS…) with today's brief, or copies it on desktop. Links keep the city, health profile and language, so family opens the same view
 - **Near me:** picks the closest supported city from your location
 - Light and dark themes, and a background whose fog and smog haze follow the live conditions
 - Daily email brief at 6 AM IST through Amazon SNS, filtered per city and health profile
