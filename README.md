@@ -110,6 +110,7 @@ If your AWS CLI doesn't have `aws login`, create an IAM user with an access key 
 **2. Deploy**
 
 ```bash
+git clone https://github.com/Aniket-10-0/brume.git
 cd brume
 sam deploy
 ```
