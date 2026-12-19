@@ -17,7 +17,7 @@ FIX = ROOT / "tests" / "fixtures"
 USE_FIXTURE = os.environ.get("KOHRA_FIXTURE") == "1"
 
 
-def report_for(city_id):
+def report_for(city_id, profile="normal"):
     if USE_FIXTURE:
         w = json.loads((FIX / "delhi_weather.json").read_text())
         a = json.loads((FIX / "delhi_air.json").read_text())
@@ -26,7 +26,7 @@ def report_for(city_id):
         c = kohra.CITIES[city_id]
         w, a = weather.fetch(c["lat"], c["lon"])
         now = datetime.now(IST).replace(tzinfo=None)
-    return kohra.build_report(city_id, w, a, now)
+    return kohra.build_report(city_id, w, a, now, profile)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -44,12 +44,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (ROOT / "src" / "static" / "index.html").read_text(encoding="utf-8"), "text/html")
         if u.path == "/api/cities":
             return self.send(200, [{"id": k, "name": v["name"], "name_hi": v["name_hi"]} for k, v in kohra.CITIES.items()])
+        if u.path == "/api/profiles":
+            return self.send(200, [{"id": k, "en": v["en"], "hi": v["hi"]} for k, v in kohra.PROFILES.items()])
         if u.path == "/api/forecast":
-            city = parse_qs(u.query).get("city", ["delhi"])[0]
-            if city not in kohra.CITIES:
-                return self.send(400, {"error": "Unknown city."})
+            q = parse_qs(u.query)
+            city = q.get("city", ["delhi"])[0]
+            profile = q.get("profile", ["normal"])[0]
+            if city not in kohra.CITIES or profile not in kohra.PROFILES:
+                return self.send(400, {"error": "Unknown city or profile."})
             try:
-                return self.send(200, report_for(city))
+                return self.send(200, report_for(city, profile))
             except Exception as exc:
                 return self.send(502, {"error": str(exc)})
         self.send(404, {"error": "Not found."})

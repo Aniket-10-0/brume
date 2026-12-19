@@ -53,6 +53,10 @@ form button{background:var(--accent);color:#fff;border-color:var(--accent)}
 #subMsg{margin-top:10px;font-size:14px}
 footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
 .full{grid-column:1/-1}
+.profiles{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 18px}
+.profiles .lbl{color:var(--muted);font-size:14px;margin-right:2px}
+.profiles button{border-radius:999px;padding:7px 14px;font-size:14px}
+.profiles button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .grid>*{min-width:0}
 .loading{opacity:.5}
 @media (max-width:760px){.grid{grid-template-columns:1fr}.temp{font-size:46px}.timeline,.hours{grid-template-columns:repeat(24,minmax(8px,1fr));gap:2px}.hours{font-size:10px}}
@@ -68,6 +72,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
     </div>
   </header>
   <p class="tag" data-i="tag"></p>
+  <div class="profiles"><span class="lbl" data-i="for"></span><span id="profiles"></span></div>
 
   <div class="grid" id="main">
     <section class="card">
@@ -119,6 +124,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
 const T = {
   en: {
     tag: "Fog, cold and smog in one place. Kohra finds the safest hours to step out today.",
+    for: "Planning for:",
     now: "Right now", best: "Best time to go out", next24: "Next 24 hours", headsup: "Heads up", alerts: "Morning brief by email",
     alertsText: "Get a short brief at 6 AM every day: best hours, fog and air quality warnings, in English and Hindi.",
     subscribe: "Subscribe", good: "Good to go", okay: "Okay, take care", avoid: "Avoid if you can",
@@ -130,6 +136,7 @@ const T = {
   },
   hi: {
     tag: "कोहरा, ठंड और स्मॉग एक जगह। कोहरा बताता है कि आज बाहर निकलने का सबसे सुरक्षित समय कौन-सा है।",
+    for: "किसके लिए:",
     now: "अभी", best: "बाहर जाने का सबसे अच्छा समय", next24: "अगले 24 घंटे", headsup: "ध्यान दें", alerts: "सुबह की जानकारी ईमेल पर",
     alertsText: "हर दिन सुबह 6 बजे छोटी-सी जानकारी पाएँ: सबसे अच्छा समय, कोहरे और हवा की चेतावनी, हिंदी और अंग्रेज़ी में।",
     subscribe: "सब्सक्राइब करें", good: "बाहर जा सकते हैं", okay: "ठीक है, सावधानी रखें", avoid: "हो सके तो बचें",
@@ -140,10 +147,12 @@ const T = {
     footer: "मौसम और हवा का डेटा Open-Meteo से। AWS पर चलता है: Lambda, API Gateway, DynamoDB, SNS और EventBridge Scheduler। विंटर हैक्स 2026 के लिए दिल्ली में बनाया गया।"
   }
 };
-const ICON = {air: "😷", fog: "🌫️", cold: "🥶", clear: "☀️"};
+const ICON = {air: "😷", fog: "🌫️", cold: "🥶", clear: "☀️", profile: "🩺"};
 let lang = localStorage.getItem("kohra-lang") || "en";
 let report = null;
 let cities = [];
+let profiles = [];
+let profile = localStorage.getItem("kohra-profile") || "normal";
 const $ = id => document.getElementById(id);
 const pad = h => String(h).padStart(2, "0") + ":00";
 const t = k => T[lang][k];
@@ -156,6 +165,13 @@ function applyStatic() {
   const sel = $("city"), cur = sel.value;
   sel.innerHTML = cities.map(c => `<option value="${c.id}">${lang === "hi" ? c.name_hi : c.name}</option>`).join("");
   if (cur) sel.value = cur;
+  $("profiles").innerHTML = profiles.map(p =>
+    `<button data-p="${p.id}" class="${p.id === profile ? "on" : ""}">${p[lang]}</button>`).join(" ");
+  document.querySelectorAll("#profiles button").forEach(b => b.onclick = () => {
+    profile = b.dataset.p;
+    localStorage.setItem("kohra-profile", profile);
+    load();
+  });
 }
 
 function render() {
@@ -195,7 +211,7 @@ async function load() {
   $("main").classList.add("loading");
   $("hover").textContent = t("loading");
   try {
-    const r = await fetch(`/api/forecast?city=${city}`);
+    const r = await fetch(`/api/forecast?city=${city}&profile=${profile}`);
     if (!r.ok) throw new Error();
     report = await r.json();
     $("hover").textContent = "";
@@ -214,7 +230,7 @@ $("sub").onsubmit = async e => {
   $("subMsg").textContent = "…";
   try {
     const r = await fetch("/api/subscribe", {method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({email: $("email").value, city: $("city").value})});
+      body: JSON.stringify({email: $("email").value, city: $("city").value, profile})});
     const d = await r.json();
     $("subMsg").className = r.ok ? "good" : "avoid";
     $("subMsg").textContent = r.ok ? d.message : d.error;
@@ -226,6 +242,8 @@ $("sub").onsubmit = async e => {
 
 (async () => {
   try { cities = await (await fetch("/api/cities")).json(); } catch (e) { cities = [{id: "delhi", name: "Delhi", name_hi: "दिल्ली"}]; }
+  try { profiles = await (await fetch("/api/profiles")).json(); } catch (e) { profiles = [{id: "normal", en: "Everyone", hi: "सभी"}]; }
+  if (!profiles.some(p => p.id === profile)) profile = "normal";
   applyStatic();
   $("city").value = "delhi";
   load();

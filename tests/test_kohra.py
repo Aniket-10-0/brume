@@ -90,3 +90,25 @@ def test_email_summary(sources):
     text = kohra.email_summary(r)
     assert "Kohra daily brief for Delhi" in text
     assert "दिल्ली" in text
+
+
+def test_profiles_are_stricter(sources):
+    w, a = sources
+    now = datetime(2026, 12, 19, 7, 0)
+    base = kohra.build_report("delhi", w, a, now)
+    for p in ("asthma", "kids", "elders"):
+        r = kohra.build_report("delhi", w, a, now, p)
+        assert all(x["score"] <= y["score"] for x, y in zip(r["hours"], base["hours"]))
+        assert r["profile"]["id"] == p
+        assert any(t["type"] == "profile" for t in r["advice"])
+
+
+def test_asthma_moderate_air_is_worse():
+    h = {"aqi": 120, "feels": 20, "visibility": 20000, "code": 0}
+    assert kohra.score_hour(h, "asthma")["score"] < kohra.score_hour(h)["score"]
+
+
+def test_unknown_profile(sources):
+    w, a = sources
+    with pytest.raises(ValueError):
+        kohra.build_report("delhi", w, a, profile="pets")

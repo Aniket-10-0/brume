@@ -21,6 +21,22 @@ ACTIVITIES = [
 
 FOG_CODES = {45, 48}
 
+PROFILES = {
+    "normal": {"en": "Everyone", "hi": "सभी", "aqi_scale": 1.0, "cold_shift": 0, "fog_scale": 1.0},
+    "asthma": {"en": "Asthma or lungs", "hi": "अस्थमा या फेफड़े", "aqi_scale": 1.6, "cold_shift": 3, "fog_scale": 1.0},
+    "kids": {"en": "Kids", "hi": "बच्चे", "aqi_scale": 1.35, "cold_shift": 3, "fog_scale": 1.0},
+    "elders": {"en": "Elders", "hi": "बुज़ुर्ग", "aqi_scale": 1.35, "cold_shift": 5, "fog_scale": 1.25},
+}
+
+PROFILE_TIPS = {
+    "asthma": {"en": "For asthma or lung conditions: keep your inhaler with you and avoid any outdoor exertion when AQI is above 150.",
+               "hi": "अस्थमा या फेफड़ों की समस्या में: इनहेलर साथ रखें और AQI 150 से ऊपर हो तो बाहर मेहनत वाला काम न करें।"},
+    "kids": {"en": "For kids: keep outdoor play to the best window, use a well-fitting mask for the school run, and dress them in layers.",
+             "hi": "बच्चों के लिए: बाहर खेलना सबसे अच्छे समय तक रखें, स्कूल जाते समय सही नाप का मास्क पहनाएँ और कई परतों में कपड़े पहनाएँ।"},
+    "elders": {"en": "For elders: skip early-morning walks in fog and cold. Midday is safer for the heart and joints, and roads are easier to see.",
+               "hi": "बुज़ुर्गों के लिए: कोहरे और ठंड में सुबह-सुबह की सैर न करें। दोपहर का समय दिल और जोड़ों के लिए सुरक्षित है और रास्ता भी साफ़ दिखता है।"},
+}
+
 
 def air_penalty(aqi):
     if aqi is None:
@@ -84,10 +100,13 @@ def aqi_band(aqi):
     return "hazardous"
 
 
-def score_hour(h):
-    air = air_penalty(h.get("aqi"))
-    cold = cold_penalty(h.get("feels"))
-    fog = fog_penalty(h.get("visibility"), h.get("code"))
+def score_hour(h, profile="normal"):
+    p = PROFILES.get(profile, PROFILES["normal"])
+    aqi = h.get("aqi")
+    feels = h.get("feels")
+    air = air_penalty(aqi * p["aqi_scale"] if aqi is not None else None)
+    cold = cold_penalty(feels - p["cold_shift"] if feels is not None else None)
+    fog = min(40, round(fog_penalty(h.get("visibility"), h.get("code")) * p["fog_scale"]))
     score = max(0, 100 - air - cold - fog)
     return {**h, "score": score, "label": label_for(score), "penalties": {"air": air, "cold": cold, "fog": fog}}
 
@@ -157,7 +176,7 @@ def dense_fog_span(hours, limit=200):
     return hour_of(hours[first]["time"]), (hour_of(hours[last]["time"]) + 1) % 24
 
 
-def advice(hours):
+def advice(hours, profile="normal"):
     tips = []
     worst_aqi = max((h["aqi"] for h in hours if h["aqi"] is not None), default=None)
     min_vis = min((h["visibility"] for h in hours if h["visibility"] is not None), default=None)
@@ -192,6 +211,9 @@ def advice(hours):
                      "en": f"Cold morning and night, down to {round(min_temp)}°C. Carry a warm jacket.",
                      "hi": f"सुबह और रात ठंडी रहेगी, तापमान {round(min_temp)}°C तक। गर्म जैकेट साथ रखें।"})
 
+    if profile in PROFILE_TIPS and tips:
+        tips.append({"type": "profile", "level": "medium", **PROFILE_TIPS[profile]})
+
     if not tips:
         tips.append({"type": "clear", "level": "low",
                      "en": "Conditions look pleasant. A good day to spend time outside.",
@@ -199,21 +221,24 @@ def advice(hours):
     return tips
 
 
-def build_report(city_id, weather, air, now=None):
+def build_report(city_id, weather, air, now=None, profile="normal"):
     if city_id not in CITIES:
         raise ValueError(f"unknown city: {city_id}")
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile: {profile}")
     now = now or datetime.now()
-    hours = [score_hour(h) for h in next_24(merge_sources(weather, air), now)]
+    hours = [score_hour(h, profile) for h in next_24(merge_sources(weather, air), now)]
     if not hours:
         raise ValueError("no forecast data")
     current = hours[0]
     city = CITIES[city_id]
     return {
         "city": {"id": city_id, **city},
+        "profile": {"id": profile, "en": PROFILES[profile]["en"], "hi": PROFILES[profile]["hi"]},
         "generated_for": now.strftime("%Y-%m-%dT%H:%M"),
         "now": {**current, "aqi_band": aqi_band(current["aqi"])},
         "windows": [w for w in (best_window(hours, a) for a in ACTIVITIES) if w],
-        "advice": advice(hours),
+        "advice": advice(hours, profile),
         "hours": hours,
     }
 
@@ -221,8 +246,12 @@ def build_report(city_id, weather, air, now=None):
 def email_summary(report):
     c = report["city"]
     now = report["now"]
+    prof = report.get("profile", {"id": "normal", "en": "Everyone"})
+    title = f"Kohra daily brief for {c['name']}"
+    if prof["id"] != "normal":
+        title += f" ({prof['en']})"
     lines = [
-        f"Kohra daily brief for {c['name']}",
+        title,
         "",
         f"Right now: {round(now['temp'])}°C (feels {round(now['feels'])}°C), AQI {now['aqi']}, visibility {int(now['visibility'])} m.",
         "",

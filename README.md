@@ -14,10 +14,11 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds
 
 - 10 North Indian cities: Delhi, Noida, Gurugram, Chandigarh, Amritsar, Jaipur, Lucknow, Kanpur, Varanasi, Patna
 - Hourly outdoor score from visibility, feels-like temperature and US AQI
+- **Health profiles:** Everyone, Asthma or lungs, Kids, Elders. Each one makes the score and advice stricter (for example, asthma treats AQI 120 like AQI 190)
 - Best time windows: walk or run (2 hours, daytime), morning commute, evening outing
 - Plain-language advice in English and Hindi: N95 masks, fog driving, layering for cold
 - 24-hour colour timeline (green good, amber take care, red avoid)
-- Daily email brief at 6 AM IST through Amazon SNS, filtered per city
+- Daily email brief at 6 AM IST through Amazon SNS, filtered per city and health profile
 - Works on mobile, with no login and no API keys
 
 ## Architecture
@@ -28,9 +29,9 @@ Browser ──> Amazon API Gateway (HTTP API)
                ▼
          AWS Lambda: kohra-api (Python 3.12)
            ├── GET  /                -> serves the web page
-           ├── GET  /api/cities
+           ├── GET  /api/cities, /api/profiles
            ├── GET  /api/forecast    -> Open-Meteo weather + air quality -> score -> cached in DynamoDB (30 min)
-           └── POST /api/subscribe   -> saves subscriber in DynamoDB + SNS email subscription (city filter)
+           └── POST /api/subscribe   -> saves subscriber in DynamoDB + SNS email subscription (city + profile filter)
 
 Amazon EventBridge Scheduler (06:00 Asia/Kolkata, daily)
                │
@@ -43,7 +44,7 @@ Amazon EventBridge Scheduler (06:00 Asia/Kolkata, daily)
 | AWS Lambda | Runs the API, the scoring logic and the daily brief |
 | Amazon API Gateway (HTTP API) | Public HTTPS endpoint for the page and the API |
 | Amazon DynamoDB | Forecast cache (with TTL) and subscribers, single table, on-demand |
-| Amazon SNS | Email subscriptions and daily briefs, with a filter policy per city |
+| Amazon SNS | Email subscriptions and daily briefs, with a filter policy per city and health profile |
 | Amazon EventBridge Scheduler | Triggers the 6 AM IST brief |
 | AWS SAM + CloudFormation | The whole stack is defined in `template.yaml` and deployed with one command |
 
@@ -58,6 +59,8 @@ Each hour starts at 100 and loses points for:
 | Air (US AQI) | 0 (≤50), 10 (≤100), 25 (≤150), 40 (≤200), 55 (≤300), 70 (>300) |
 | Cold (feels-like °C) | 0 at 15°C or above, up to 10 between 10–15°C, up to 35 below 10°C |
 | Fog (visibility) | 10 (<5 km), 25 (<1 km or a fog weather code), 40 (<200 m) |
+
+Health profiles scale the inputs before scoring. Asthma multiplies AQI by 1.6, kids and elders by 1.35. Kids and asthma feel 3°C colder, elders feel 5°C colder, and elders also get 25% more fog penalty.
 
 70 and above is **good**, 45–69 is **okay**, below 45 is **avoid**. The logic lives in `src/kohra.py` and is covered by tests.
 

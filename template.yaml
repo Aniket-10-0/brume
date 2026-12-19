@@ -77,6 +77,12 @@ Resources:
             ApiId: !Ref KohraApi
             Path: /api/cities
             Method: GET
+        Profiles:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraApi
+            Path: /api/profiles
+            Method: GET
         Forecast:
           Type: HttpApi
           Properties:

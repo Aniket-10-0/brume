@@ -81,9 +81,19 @@ def test_subscribe_and_daily_alert(aws):
     subs = boto3.client("sns").list_subscriptions_by_topic(TopicArn=aws["topic"])["Subscriptions"]
     assert subs[0]["Endpoint"] == "a@b.com"
     out = app.daily_alert({}, None)
-    assert out["sent"] == ["delhi"]
+    assert out["sent"] == ["delhi:normal"]
+    app.handler(http_event("POST", "/api/subscribe", body={"email": "c@d.com", "city": "delhi", "profile": "asthma"}), None)
+    out = app.daily_alert({}, None)
+    assert out["sent"] == ["delhi:normal", "delhi:asthma"]
 
 
 def test_manual_alert_for_one_city(aws):
-    out = aws["app"].daily_alert({"city": "jaipur"}, None)
-    assert out["sent"] == ["jaipur"]
+    out = aws["app"].daily_alert({"city": "jaipur", "profile": "elders"}, None)
+    assert out["sent"] == ["jaipur:elders"]
+
+
+def test_profile_forecast(aws):
+    r = aws["app"].handler(http_event("GET", "/api/forecast", {"city": "delhi", "profile": "kids"}), None)
+    assert json.loads(r["body"])["profile"]["id"] == "kids"
+    bad = aws["app"].handler(http_event("GET", "/api/forecast", {"city": "delhi", "profile": "x"}), None)
+    assert bad["statusCode"] == 400
