@@ -1,26 +1,33 @@
-# Kohra (कोहरा)
+# Brume
 
-**Fog, cold and smog in one place. Kohra finds the safest hours to step out today.**
+**Winter air, hour by hour.** Brume (an old word for mist) puts fog, cold and smog in one place and finds the safest hours to step out today.
 
 Every winter, North India gets three problems at once: dense fog that delays trains and causes road accidents, cold mornings and nights, and air quality that regularly crosses AQI 300. Weather apps show these separately, and none of them answer the question people actually have: *when is the best time today to go for a walk, commute, or take my parents out?*
 
-Kohra combines hourly fog (visibility), cold (feels-like temperature) and air quality into one **outdoor score from 0 to 100** for each of the next 24 hours. It then picks the best windows for a walk or run, the morning commute and an evening outing, and gives short, practical advice in **English and Hindi**. Anyone can subscribe for a **6 AM email brief**.
+Brume combines hourly fog (visibility), cold (feels-like temperature) and air quality into one **outdoor score from 0 to 100** for each of the next 24 hours. It then picks the best windows for a walk or run, the morning commute and an evening outing, and gives short, practical advice in **English and Hindi**. Anyone can subscribe for a **6 AM email brief**.
 
 Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds Tour, Event 03).
 
-![Kohra screenshot (sample data)](docs/screenshot.png)
+![Brume screenshot (sample data)](docs/screenshot.png)
 
 ## Features
 
 - 10 North Indian cities: Delhi, Noida, Gurugram, Chandigarh, Amritsar, Jaipur, Lucknow, Kanpur, Varanasi, Patna
-- Hourly outdoor score from visibility, feels-like temperature and US AQI
+- Hourly outdoor score from visibility, feels-like temperature and US AQI, plus a count of how many of the next 24 hours are okay to be outside
 - **Health profiles:** Everyone, Asthma or lungs, Kids, Elders. Each one makes the score and advice stricter (for example, asthma treats AQI 120 like AQI 190)
 - Best time windows: walk or run (2 hours, daytime), morning commute, evening outing
 - Plain-language advice in English and Hindi: N95 masks, fog driving, layering for cold
-- One-line headline with the best time to step out and the main risks
-- 24-hour colour timeline (green good, amber take care, red avoid), with the best walking window starred
-- **Share on WhatsApp:** send today's brief to family in one tap
+- Headline with the best time to step out, the main risks, and a one-line summary of the day ("Fog clears by 08:00. Air is worst at 00:00…")
+- **Why this score:** the current score broken down into its air, cold and fog deductions, so the number is never a black box
+- 24-hour timeline you can switch between outdoor score, AQI, fog and feels-like temperature, with the best walking window highlighted. Hover, tap or use the arrow keys to inspect any hour
+- **Plan an outing:** pick how long (1 to 4 hours) and between which hours, and Brume finds the best stretch, names its main risk and suggests the next best time
+- **What to carry:** a checklist built from the forecast: N95 mask, warm layers, gloves, low-beam headlights, torch, inhaler (asthma profile) or umbrella, each with the reason
+- **Compare cities:** rank all 10 cities by their outdoor score right now, with a 24-hour sparkline, current AQI and best walking time. Tap one to open it
+- **Listen:** reads the day's brief aloud in English or Hindi (Web Speech API), for elders and anyone who would rather hear it
+- **Add to calendar:** download any best window or planned outing as an `.ics` event
+- **Share on WhatsApp** or copy a link. Links keep the city, health profile and language, so family opens the same view
 - **Near me:** picks the closest supported city from your location
+- Light and dark themes, and a background whose fog and smog haze follow the live conditions
 - Daily email brief at 6 AM IST through Amazon SNS, filtered per city and health profile
 - Works on mobile, with no login and no API keys
 
@@ -30,7 +37,7 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds
 Browser ──> Amazon API Gateway (HTTP API)
                │
                ▼
-         AWS Lambda: kohra-api (Python 3.12)
+         AWS Lambda: brume-api (Python 3.12)
            ├── GET  /                -> serves the web page
            ├── GET  /api/cities, /api/profiles
            ├── GET  /api/forecast    -> Open-Meteo weather + air quality -> score -> cached in DynamoDB (30 min)
@@ -39,10 +46,10 @@ Browser ──> Amazon API Gateway (HTTP API)
 Amazon EventBridge Scheduler (06:00 Asia/Kolkata, daily)
                │
                ▼
-         AWS Lambda: kohra-daily-alert -> builds each subscribed city's brief -> Amazon SNS -> email
+         AWS Lambda: brume-daily-alert -> builds each subscribed city's brief -> Amazon SNS -> email
 ```
 
-| AWS service | What it does in Kohra |
+| AWS service | What it does in Brume |
 |---|---|
 | AWS Lambda | Runs the API, the scoring logic and the daily brief |
 | Amazon API Gateway (HTTP API) | Public HTTPS endpoint for the page and the API |
@@ -65,7 +72,7 @@ Each hour starts at 100 and loses points for:
 
 Health profiles scale the inputs before scoring. Asthma multiplies AQI by 1.6, kids and elders by 1.35. Kids and asthma feel 3°C colder, elders feel 5°C colder, and elders also get 25% more fog penalty.
 
-70 and above is **good**, 45–69 is **okay**, below 45 is **avoid**. The logic lives in `src/kohra.py` and is covered by tests.
+70 and above is **good**, 45–69 is **okay**, below 45 is **avoid**. The logic lives in `src/brume.py` and is covered by tests.
 
 ## Run locally
 
@@ -75,7 +82,7 @@ Requires Python 3.10+.
 python3 local_server.py
 ```
 
-Open http://localhost:8000. This uses live Open-Meteo data. To use the bundled sample data (no internet), run `KOHRA_FIXTURE=1 python3 local_server.py`.
+Open http://localhost:8000. This uses live Open-Meteo data. To use the bundled sample data (no internet), run `BRUME_FIXTURE=1 python3 local_server.py`.
 
 Tests:
 
@@ -103,7 +110,8 @@ If your AWS CLI doesn't have `aws login`, create an IAM user with an access key 
 **2. Deploy**
 
 ```bash
-cd kohra
+git clone https://github.com/Aniket-10-0/brume.git
+cd brume
 sam deploy
 ```
 
@@ -114,7 +122,7 @@ No `sam build` step is needed, because the code has no external dependencies. Wh
 Subscribe on the page and click **Confirm subscription** in the email from AWS Notifications. Then:
 
 ```bash
-aws lambda invoke --function-name kohra-daily-alert \
+aws lambda invoke --function-name brume-daily-alert \
   --cli-binary-format raw-in-base64-out \
   --payload '{"city":"delhi"}' out.json
 ```
@@ -131,9 +139,9 @@ Everything fits in the AWS Free Tier for hackathon-level traffic.
 
 ```
 template.yaml        AWS SAM template (Lambda, HTTP API, DynamoDB, SNS, EventBridge Scheduler)
-samconfig.toml       Deploy settings (stack "kohra", region ap-south-1)
+samconfig.toml       Deploy settings (stack "brume", region ap-south-1)
 src/app.py           Lambda handlers (API routes, daily brief)
-src/kohra.py         Scoring, best windows, bilingual advice, email text
+src/brume.py         Scoring, best windows, bilingual advice, email text
 src/weather.py       Open-Meteo client (standard library only)
 src/store.py         DynamoDB cache and subscribers
 src/static/index.html  Web page (vanilla HTML, CSS, JS)

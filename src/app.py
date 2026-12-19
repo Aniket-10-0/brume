@@ -4,7 +4,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import kohra
+import brume
 import weather
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -32,20 +32,20 @@ def get_report(city_id, profile="normal", use_cache=True):
         cached = store.get_cached(city_id, profile)
         if cached:
             return cached
-    city = kohra.CITIES[city_id]
+    city = brume.CITIES[city_id]
     w, a = weather.fetch(city["lat"], city["lon"])
-    report = kohra.build_report(city_id, w, a, now_ist(), profile)
+    report = brume.build_report(city_id, w, a, now_ist(), profile)
     if use_cache:
         store.put_cached(city_id, report, profile)
     return report
 
 
 def cities():
-    return [{"id": k, "name": v["name"], "name_hi": v["name_hi"], "lat": v["lat"], "lon": v["lon"]} for k, v in kohra.CITIES.items()]
+    return [{"id": k, "name": v["name"], "name_hi": v["name_hi"], "lat": v["lat"], "lon": v["lon"]} for k, v in brume.CITIES.items()]
 
 
 def profiles():
-    return [{"id": k, "en": v["en"], "hi": v["hi"]} for k, v in kohra.PROFILES.items()]
+    return [{"id": k, "en": v["en"], "hi": v["hi"]} for k, v in brume.PROFILES.items()]
 
 
 def subscribe(body):
@@ -54,11 +54,11 @@ def subscribe(body):
     email = (body.get("email") or "").strip().lower()
     city_id = (body.get("city") or "").strip().lower()
     profile = (body.get("profile") or "normal").strip().lower()
-    if profile not in kohra.PROFILES:
+    if profile not in brume.PROFILES:
         profile = "normal"
     if not EMAIL_RE.match(email):
         return response(400, {"error": "Please enter a valid email address."})
-    if city_id not in kohra.CITIES:
+    if city_id not in brume.CITIES:
         return response(400, {"error": "Please choose a city from the list."})
     store.add_subscriber(city_id, email, profile)
     boto3.client("sns").subscribe(
@@ -84,9 +84,9 @@ def handler(event, context):
         if method == "GET" and path == "/api/forecast":
             city_id = (params.get("city") or "delhi").lower()
             profile = (params.get("profile") or "normal").lower()
-            if city_id not in kohra.CITIES:
+            if city_id not in brume.CITIES:
                 return response(400, {"error": "Unknown city."})
-            if profile not in kohra.PROFILES:
+            if profile not in brume.PROFILES:
                 return response(400, {"error": "Unknown profile."})
             return response(200, get_report(city_id, profile))
         if method == "POST" and path == "/api/subscribe":
@@ -103,8 +103,8 @@ def daily_alert(event, context):
     sns = boto3.client("sns")
     event = event or {}
     only = event.get("city")
-    cities_to_send = [only] if only else list(kohra.CITIES)
-    profiles_to_send = [event["profile"]] if event.get("profile") else list(kohra.PROFILES)
+    cities_to_send = [only] if only else list(brume.CITIES)
+    profiles_to_send = [event["profile"]] if event.get("profile") else list(brume.PROFILES)
     sent = []
     for city_id in cities_to_send:
         for profile in profiles_to_send:
@@ -113,8 +113,8 @@ def daily_alert(event, context):
             report = get_report(city_id, profile, use_cache=False)
             sns.publish(
                 TopicArn=os.environ["TOPIC_ARN"],
-                Subject=f"Kohra: today's winter brief for {report['city']['name']}",
-                Message=kohra.email_summary(report),
+                Subject=f"Brume: today's winter brief for {report['city']['name']}",
+                Message=brume.email_summary(report),
                 MessageAttributes={
                     "city": {"DataType": "String", "StringValue": city_id},
                     "profile": {"DataType": "String", "StringValue": profile},

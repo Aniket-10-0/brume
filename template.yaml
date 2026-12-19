@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Kohra - a winter planner for North India that finds the safest hours to go out, based on fog, cold and air quality.
+Description: Brume - a winter planner for North India that finds the safest hours to go out, based on fog, cold and air quality.
 
 Globals:
   Function:
@@ -12,11 +12,11 @@ Globals:
     CodeUri: src/
     Environment:
       Variables:
-        TABLE_NAME: !Ref KohraTable
+        TABLE_NAME: !Ref BrumeTable
         TOPIC_ARN: !Ref AlertsTopic
 
 Resources:
-  KohraTable:
+  BrumeTable:
     Type: AWS::DynamoDB::Table
     Properties:
       BillingMode: PAY_PER_REQUEST
@@ -37,9 +37,9 @@ Resources:
   AlertsTopic:
     Type: AWS::SNS::Topic
     Properties:
-      DisplayName: Kohra
+      DisplayName: Brume
 
-  KohraApi:
+  BrumeApi:
     Type: AWS::Serverless::HttpApi
     Properties:
       CorsConfiguration:
@@ -58,7 +58,7 @@ Resources:
       Handler: app.handler
       Policies:
         - DynamoDBCrudPolicy:
-            TableName: !Ref KohraTable
+            TableName: !Ref BrumeTable
         - Statement:
             - Effect: Allow
               Action:
@@ -68,31 +68,31 @@ Resources:
         Page:
           Type: HttpApi
           Properties:
-            ApiId: !Ref KohraApi
+            ApiId: !Ref BrumeApi
             Path: /
             Method: GET
         Cities:
           Type: HttpApi
           Properties:
-            ApiId: !Ref KohraApi
+            ApiId: !Ref BrumeApi
             Path: /api/cities
             Method: GET
         Profiles:
           Type: HttpApi
           Properties:
-            ApiId: !Ref KohraApi
+            ApiId: !Ref BrumeApi
             Path: /api/profiles
             Method: GET
         Forecast:
           Type: HttpApi
           Properties:
-            ApiId: !Ref KohraApi
+            ApiId: !Ref BrumeApi
             Path: /api/forecast
             Method: GET
         Subscribe:
           Type: HttpApi
           Properties:
-            ApiId: !Ref KohraApi
+            ApiId: !Ref BrumeApi
             Path: /api/subscribe
             Method: POST
 
@@ -104,7 +104,7 @@ Resources:
       Timeout: 60
       Policies:
         - DynamoDBCrudPolicy:
-            TableName: !Ref KohraTable
+            TableName: !Ref BrumeTable
         - SNSPublishMessagePolicy:
             TopicName: !GetAtt AlertsTopic.TopicName
       Events:
@@ -117,9 +117,9 @@ Resources:
 
 Outputs:
   AppUrl:
-    Description: Open this link to use Kohra
-    Value: !Sub "https://${KohraApi}.execute-api.${AWS::Region}.amazonaws.com/"
+    Description: Open this link to use Brume
+    Value: !Sub "https://${BrumeApi}.execute-api.${AWS::Region}.amazonaws.com/"
   AlertsTopicArn:
     Value: !Ref AlertsTopic
   TableName:
-    Value: !Ref KohraTable
+    Value: !Ref BrumeTable

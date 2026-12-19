@@ -1,4 +1,4 @@
-# Kohra: the safest hours to step out this winter
+# Brume: winter air, hour by hour
 
 ## The problem
 
@@ -8,15 +8,19 @@ People check three different apps and still can't answer a simple question: **wh
 
 ## What I built
 
-Kohra combines hourly visibility, feels-like temperature and air quality (US AQI) into one **outdoor score from 0 to 100** for each of the next 24 hours, for 10 North Indian cities. From that it:
+Brume combines hourly visibility, feels-like temperature and air quality (US AQI) into one **outdoor score from 0 to 100** for each of the next 24 hours, for 10 North Indian cities. From that it:
 
 - adapts to **who is going out**: Everyone, Asthma or lungs, Kids or Elders. Each profile makes the score and advice stricter, because AQI 150 is a different risk for a child or an asthma patient than for a healthy adult.
 - picks the best windows for a walk or run, the morning commute and an evening outing
 - gives short, practical advice in **English and Hindi** (N95 masks, fog driving, layering for cold)
-- shows a 24-hour colour timeline (green, amber, red)
+- shows a 24-hour timeline you can switch between the outdoor score, AQI, fog and feels-like temperature, and explains each score as its air, cold and fog deductions
+- **plans an outing**: pick a duration and a time range ("2 hours, between 6 AM and 10 PM") and it finds the best stretch, its main risk and the next best option, and adds it to your calendar
+- builds a **what to carry** checklist from the forecast (N95 mask, layers, gloves, headlights, torch, inhaler, umbrella), each with the reason
+- **compares all 10 cities** by their outdoor score right now
+- **reads the brief aloud** in English or Hindi, so elders can listen instead of read
 - sends a **daily 6 AM email brief** to anyone who subscribes, filtered by their city and health profile
 
-It needs no login and no app install, works on mobile, and the Hindi option makes it usable for parents and grandparents too.
+It needs no login and no app install, works on mobile, has light and dark themes, and the Hindi option and read-aloud make it usable for parents and grandparents too. Share links keep the city, profile and language, so a WhatsApp forward opens exactly the same view.
 
 ## Where AWS fits
 

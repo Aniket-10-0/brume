@@ -26,13 +26,13 @@ def aws(monkeypatch):
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test")
     with mock_aws():
         ddb = boto3.client("dynamodb")
-        ddb.create_table(TableName="kohra", BillingMode="PAY_PER_REQUEST",
+        ddb.create_table(TableName="brume", BillingMode="PAY_PER_REQUEST",
                          AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"},
                                                {"AttributeName": "sk", "AttributeType": "S"}],
                          KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"},
                                     {"AttributeName": "sk", "KeyType": "RANGE"}])
-        topic = boto3.client("sns").create_topic(Name="kohra")["TopicArn"]
-        monkeypatch.setenv("TABLE_NAME", "kohra")
+        topic = boto3.client("sns").create_topic(Name="brume")["TopicArn"]
+        monkeypatch.setenv("TABLE_NAME", "brume")
         monkeypatch.setenv("TOPIC_ARN", topic)
         import store
         store._table = None
@@ -55,7 +55,7 @@ def aws(monkeypatch):
 def test_page(aws):
     r = aws["app"].handler(http_event("GET", "/"), None)
     assert r["statusCode"] == 200
-    assert "Kohra" in r["body"]
+    assert "Brume" in r["body"]
 
 
 def test_forecast_is_cached(aws):
