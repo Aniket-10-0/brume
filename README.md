@@ -17,10 +17,13 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds
 - **Health profiles:** Everyone, Asthma or lungs, Kids, Elders. Each one makes the score and advice stricter (for example, asthma treats AQI 120 like AQI 190)
 - Best time windows: walk or run (2 hours, daytime), morning commute, evening outing
 - Plain-language advice in English and Hindi: N95 masks, fog driving, layering for cold
-- One-line headline with the best time to step out and the main risks
-- 24-hour colour timeline (green good, amber take care, red avoid), with the best walking window starred
-- **Share on WhatsApp:** send today's brief to family in one tap
+- Headline with the best time to step out, the main risks, and a one-line summary of the day ("Fog clears by 08:00. Air is worst at 00:00…")
+- **Why this score:** the current score broken down into its air, cold and fog deductions, so the number is never a black box
+- 24-hour timeline you can switch between outdoor score, AQI, fog and feels-like temperature, with the best walking window highlighted. Hover, tap or use the arrow keys to inspect any hour
+- **Add to calendar:** download any best window as an `.ics` event
+- **Share on WhatsApp** or copy a link. Links keep the city, health profile and language, so family opens the same view
 - **Near me:** picks the closest supported city from your location
+- Light and dark themes, and a background whose fog and smog haze follow the live conditions
 - Daily email brief at 6 AM IST through Amazon SNS, filtered per city and health profile
 - Works on mobile, with no login and no API keys
 
