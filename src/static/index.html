@@ -211,6 +211,7 @@ select option{background:var(--bg-top);color:var(--ink)}
 .select.sm::after{right:14px}
 .plan-res{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
 .plan-time{font-family:var(--serif);font-size:clamp(42px,5.4vw,60px);line-height:1;margin-top:4px;white-space:nowrap}
+html[lang="hi"] .hero-time,html[lang="hi"] .w-time,html[lang="hi"] .plan-time{white-space:normal;line-height:1.15}
 .plan-meta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--muted)}
 .plan-alt{margin-top:14px;font-size:13.5px;color:var(--muted)}
 .plan-alt b{color:var(--ink2);font-weight:600}
@@ -565,7 +566,7 @@ const T = {
     },
     for: "Planning for", near: "Near me", cityLabel: "City", nowShort: "Now", bestMark: "Best for a walk",
     share: "Share", copied: "Brief and link copied. Paste them anywhere.", retry: "Try again",
-    heroLabel: "Best time to step out today", heroNone: "No safe window outdoors in the next 24 hours",
+    heroLabel: "Best time to step out today", heroLabelTmr: "Best time to step out tomorrow", heroNone: "No safe window outdoors in the next 24 hours",
     heroAir: v => `AQI up to ${v}`, heroFog: v => `Fog down to ${v} m`, heroCold: v => `Feels like ${v}°C`,
     stamp: (d, t) => `Forecast for ${d}, from ${t} IST`,
     sFogClears: t => `Fog clears by ${t}.`, sFogAll: "Fog hangs around all day.", sFogFrom: t => `Fog rolls in around ${t}.`,
@@ -622,7 +623,7 @@ const T = {
     },
     for: "किसके लिए", near: "मेरे पास", cityLabel: "शहर", nowShort: "अभी", bestMark: "सैर का सबसे अच्छा समय",
     share: "शेयर करें", copied: "जानकारी और लिंक कॉपी हो गए। कहीं भी पेस्ट करें।", retry: "फिर कोशिश करें",
-    heroLabel: "आज बाहर निकलने का सबसे अच्छा समय", heroNone: "अगले 24 घंटे में बाहर जाने का कोई सुरक्षित समय नहीं",
+    heroLabel: "आज बाहर निकलने का सबसे अच्छा समय", heroLabelTmr: "कल बाहर निकलने का सबसे अच्छा समय", heroNone: "अगले 24 घंटे में बाहर जाने का कोई सुरक्षित समय नहीं",
     heroAir: v => `AQI ${v} तक`, heroFog: v => `दृश्यता ${v} मीटर तक`, heroCold: v => `ठंड ${v}°C जैसी`,
     stamp: (d, t) => `${d} का पूर्वानुमान, ${t} IST से`,
     sFogClears: t => `कोहरा ${t} तक छँट जाएगा।`, sFogAll: "कोहरा पूरे दिन रहेगा।", sFogFrom: t => `${t} के आसपास कोहरा छाएगा।`,
@@ -705,9 +706,17 @@ let planFrom = localStorage.getItem("brume-plan-from") ?? "6", planTo = localSto
 planFrom = +planFrom; planTo = +planTo;
 
 const $ = id => document.getElementById(id);
-const pad = h => String(h).padStart(2, "0") + ":00";
+const hod = h => ((h % 24) + 24) % 24;
+const period = h => (h = hod(h), h < 4 ? "रात" : h < 12 ? "सुबह" : h < 16 ? "दोपहर" : h < 20 ? "शाम" : "रात");
+const ampm = (h, m = 0) => {
+  h = hod(h);
+  const h12 = h % 12 || 12, mm = m ? ":" + String(m).padStart(2, "0") : "";
+  return lang === "hi" ? `${period(h)} ${h12}${mm}` : `${h12}${mm} ${h < 12 ? "AM" : "PM"}`;
+};
+const pad = h => ampm(h);
+const range = (a, b) => lang === "hi" && period(a) === period(b) ? `${period(a)} ${hod(a) % 12 || 12} – ${hod(b) % 12 || 12}` : `${pad(a)} – ${pad(b)}`;
 const t = k => T[lang][k];
-const hhmm = h => h.time.slice(11, 16);
+const hhmm = x => ampm(+x.time.slice(11, 13), +x.time.slice(14, 16));
 const fmtVis = v => v == null ? "–" : v >= 1000 ? (v / 1000).toFixed(1) + " km" : Math.round(v) + " m";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const cityName = () => report ? (lang === "hi" ? report.city.name_hi : report.city.name) : "";
@@ -794,8 +803,8 @@ function heroData() {
   if (minFeels < 10) risks.push({type: "cold", level: minFeels < 5 ? "high" : "medium", text: t("heroCold")(Math.round(minFeels))});
   return {
     who: `${cityName()} · ${report.profile[lang]}`,
-    label: ok ? t("heroLabel") : t("heroNone"),
-    time: ok ? `${pad(ex.start_hour)} – ${pad(ex.end_hour)}` : "—",
+    label: ok ? t(ex.start.slice(0, 10) > report.generated_for.slice(0, 10) ? "heroLabelTmr" : "heroLabel") : t("heroNone"),
+    time: ok ? `${range(ex.start_hour, ex.end_hour)}` : "—",
     ok, risks, win: ok ? ex : null
   };
 }
@@ -856,7 +865,7 @@ function render() {
   $("heroWho").textContent = h.who;
   const g = new Date(report.generated_for);
   const day = isNaN(g) ? "" : g.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {weekday: "long", day: "numeric", month: "long"});
-  $("stamp").textContent = t("stamp")(day, report.generated_for.slice(11, 16));
+  $("stamp").textContent = t("stamp")(day, hhmm({time: report.generated_for}));
   $("heroLabel").textContent = h.label;
   $("heroTime").textContent = h.time;
   $("summary").textContent = summary(h.ok);
@@ -901,7 +910,7 @@ function render() {
   $("windows").innerHTML = report.windows.length ? report.windows.map((w, i) => `
     <div class="window">
       <div class="w-ico">${ico(w.activity)}</div>
-      <div><div class="w-what">${esc(w[lang])}</div><div class="w-time">${pad(w.start_hour)} – ${pad(w.end_hour)}</div></div>
+      <div><div class="w-what">${esc(w[lang])}</div><div class="w-time">${range(w.start_hour, w.end_hour)}</div></div>
       <div class="w-side">
         <span class="pill ${w.label}">${esc(t("score"))} ${w.score}</span>
         <button type="button" class="btn icon sm" data-cal="${i}" title="${esc(t("addCal"))}" aria-label="${esc(t("addCal"))}: ${esc(w[lang])}">${ico("cal")}</button>
@@ -968,7 +977,7 @@ function renderTimeline() {
     b.setAttribute("aria-label", `${hhmm(x)}, ${t("score")} ${x.score}, ${t("short")[x.label]}`);
   });
   $("grid").innerHTML = m.lines.map(([p, l]) => `<div class="gl" style="bottom:${p * 100}%"><span>${esc(l)}</span></div>`).join("");
-  $("hours").innerHTML = hs.map((x, i) => i === 0 ? `<div class="nowl">${esc(t("nowShort"))}</div>` : `<div>${i % 3 === 0 ? x.time.slice(11, 13) : ""}</div>`).join("");
+  $("hours").innerHTML = hs.map((x, i) => i === 0 ? `<div class="nowl">${esc(t("nowShort"))}</div>` : `<div>${i % 3 === 0 ? (h => `${h % 12 || 12}${h < 12 ? "am" : "pm"}`)(+x.time.slice(11, 13)) : ""}</div>`).join("");
   $("legend").innerHTML = m.legend.map(([c, l]) => `<span><i style="--x:${c}"></i>${esc(l)}</span>`).join("");
   placeBand();
   select(Math.min(sel, hs.length - 1));
@@ -1053,13 +1062,13 @@ function renderPlanner() {
     <div class="plan-res">
       <div>
         <div class="w-what">${esc(t("planBest"))}</div>
-        <div class="plan-time">${pad(sh)} – ${pad(eh)}</div>
+        <div class="plan-time">${range(sh, eh)}</div>
         <div class="plan-meta"><span class="pill ${label}">${esc(t("score"))} ${best.avg}</span>
           <span>${esc(avgPen ? t("planMain")(t({air: "pAir", cold: "pCold", fog: "pFog"}[mk]), avgPen) : t("planClear"))}</span></div>
       </div>
       <button type="button" class="btn" id="planCal">${ico("cal")}<span>${esc(t("addCal"))}</span></button>
     </div>
-    ${alt ? `<div class="plan-alt">${esc(t("planAlt"))}: <b>${pad(hourOf(alt.block[0]))} – ${pad((hourOf(alt.block[planDur - 1]) + 1) % 24)}</b> · ${esc(t("score"))} ${alt.avg}</div>` : ""}
+    ${alt ? `<div class="plan-alt">${esc(t("planAlt"))}: <b>${range(hourOf(alt.block[0]), (hourOf(alt.block[planDur - 1]) + 1) % 24)}</b> · ${esc(t("score"))} ${alt.avg}</div>` : ""}
     <div class="strip">${strip}</div>${stripH}`;
   $("planCal").onclick = () => addToCalendar(w);
 }
