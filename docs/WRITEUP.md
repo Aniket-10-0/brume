@@ -19,6 +19,7 @@ Brume combines hourly visibility, feels-like temperature and air quality (US AQI
 - **plans an outing**: pick a duration and a time range ("2 hours, between 6 AM and 10 PM") and it finds the best stretch, its main risk and the next best option, and adds it to your calendar
 - lists **what to take with you** from the forecast (N95 mask, layers, gloves, headlights, torch, inhaler, umbrella)
 - **reads the brief aloud** in English or Hindi, so elders can listen instead of read
+- shows **the AWS path of your own request**: API Gateway → Lambda in Mumbai → DynamoDB, whether it was a cache hit, and how long the Lambda took (a cache hit answers in a few milliseconds)
 - sends a **daily 6 AM email brief** to anyone who subscribes, filtered by their city and health profile
 
 It needs no login and no app install, works on mobile, has light and dark themes, and the Hindi option and read-aloud make it usable for parents and grandparents too. One Share button opens the phone's share sheet, and the link keeps the city, profile and language, so a forwarded brief opens exactly the same view.

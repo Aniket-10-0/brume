@@ -295,6 +295,18 @@ select option{background:var(--bg-top);color:var(--ink)}
 .step p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .chips span{font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
+.trace{margin:0 0 16px;padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:var(--tile)}
+.trace-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+.trace-top b{font-weight:600}
+.trace-ms{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.trace-path{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;padding:0}
+.trace-path li{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);animation:tr .4s ease both;animation-delay:calc(var(--d,0)*90ms)}
+.trace-path li small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.trace-path li.hit{border-color:transparent;background:var(--good-bg);color:var(--good)}
+.trace-path li.hit small{color:var(--good)}
+.trace-path li.arr{border:0;padding:0;color:var(--faint)}
+.trace-note{margin:10px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+@keyframes tr{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .formula{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;border-radius:16px;border:1px dashed var(--line2);font-size:14px;color:var(--ink2)}
 .formula code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13.5px;color:var(--ink)}
 
@@ -494,6 +506,11 @@ html[lang="hi"] .cta h3{line-height:1.3}
 
     <section class="card full">
       <div class="card-h"><h2 data-i="how"></h2></div>
+      <div class="trace" id="trace" hidden>
+        <div class="trace-top"><span class="live"></span><b data-i="traceT"></b><span class="trace-ms" id="traceMs"></span></div>
+        <ol class="trace-path" id="tracePath"></ol>
+        <p class="trace-note" id="traceNote"></p>
+      </div>
       <div class="how">
         <div class="step">
           <div class="step-n"><b>01</b><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
@@ -573,6 +590,10 @@ const T = {
     addCal: "Add to calendar", calDesc: c => `Best window in ${c} today, picked by Brume from fog, cold and air quality.`,
     noWindow: "No window found in the next 24 hours.",
     score: "score", loading: "Loading forecast…", error: "Could not load the forecast. Try again in a minute.",
+    traceT: "Your last request, live on AWS", you: "You", cacheHit: "cache hit", saved: "saved",
+    traceRt: ms => `${ms} ms round trip`,
+    traceHit: ms => `Served from the DynamoDB cache. The Lambda answered in ${ms} ms.`,
+    traceMiss: ms => `Fresh data fetched from Open-Meteo, scored and saved to DynamoDB in ${ms} ms. The next visit comes from the cache.`,
     how: "How it works", formula: "Every hour starts at 100 and loses points:",
     how1t: "Every hour, scored", how1d: "A Lambda pulls hourly weather and air quality, then scores each of the next 24 hours. Health profiles make the scoring stricter.",
     how2t: "Cached, so it stays fast", how2d: "Reports are cached in DynamoDB per city and profile, and old entries expire on their own with a TTL.",
@@ -626,6 +647,10 @@ const T = {
     addCal: "कैलेंडर में जोड़ें", calDesc: c => `${c} में आज का सबसे अच्छा समय, कोहरे, ठंड और हवा के आधार पर Brume ने चुना।`,
     noWindow: "अगले 24 घंटे में कोई समय नहीं मिला।",
     score: "स्कोर", loading: "पूर्वानुमान लोड हो रहा है…", error: "पूर्वानुमान लोड नहीं हो सका। एक मिनट बाद फिर कोशिश करें।",
+    traceT: "आपका पिछला अनुरोध, AWS पर लाइव", you: "आप", cacheHit: "कैश से", saved: "सहेजा",
+    traceRt: ms => `${ms} ms में पूरा`,
+    traceHit: ms => `DynamoDB कैश से दिया गया। Lambda ने ${ms} ms में जवाब दिया।`,
+    traceMiss: ms => `Open-Meteo से नया डेटा लिया, स्कोर किया और ${ms} ms में DynamoDB में सहेजा। अगली बार यह कैश से मिलेगा।`,
     how: "यह कैसे काम करता है", formula: "हर घंटा 100 से शुरू होता है और अंक कटते हैं:",
     how1t: "हर घंटे का स्कोर", how1d: "एक Lambda हर घंटे का मौसम और हवा का डेटा लेकर अगले 24 घंटों को स्कोर देता है। हेल्थ प्रोफ़ाइल स्कोरिंग को और सख़्त बनाती है।",
     how2t: "कैश, ताकि सब तेज़ रहे", how2d: "हर शहर और प्रोफ़ाइल की रिपोर्ट DynamoDB में कैश होती है, और पुरानी एंट्री TTL से अपने आप हट जाती है।",
@@ -673,6 +698,7 @@ const C = 552.9;
 let lang = localStorage.getItem("brume-lang") === "hi" ? "hi" : "en";
 let metric = localStorage.getItem("brume-metric") || "score";
 let profile = localStorage.getItem("brume-profile") || "normal";
+let trace = null, traceKey = "";
 let report = null, cities = [], profiles = [], sel = 0, loadedAt = 0, shownScore = 0, reqId = 0;
 let planDur = +localStorage.getItem("brume-plan-dur") || 2;
 let planFrom = localStorage.getItem("brume-plan-from") ?? "6", planTo = localStorage.getItem("brume-plan-to") ?? "22";
@@ -886,6 +912,7 @@ function render() {
 
   renderPlanner();
   renderCarry();
+  renderTrace();
   renderTimeline();
   $("advice").innerHTML = report.advice.map(a =>
     `<div class="tip ${esc(a.level)}"><div class="tip-h"><div class="ico">${ico(RISK_ICON[a.type] || "clear")}</div><span class="lvl">${esc(t("level")[a.level] || "")}</span></div><div>${esc(a[lang])}</div></div>`).join("");
@@ -1037,6 +1064,24 @@ function renderPlanner() {
   $("planCal").onclick = () => addToCalendar(w);
 }
 
+function renderTrace() {
+  const box = $("trace");
+  if (!trace || !trace.src) { box.hidden = true; return; }
+  box.hidden = false;
+  const key = `${trace.at}|${lang}`;
+  if (key === traceKey) return;
+  traceKey = key;
+  const place = {"ap-south-1": ["Mumbai", "मुंबई"]}[trace.region];
+  const where = place ? place[lang === "hi" ? 1 : 0] : trace.region;
+  const hit = trace.src === "cache";
+  const steps = [[t("you"), "", "", false], ["API Gateway", "", "", true], ["AWS Lambda", where, "", true],
+    ...(hit ? [] : [["Open-Meteo", "", "", true]]), ["DynamoDB", hit ? t("cacheHit") : t("saved"), hit ? "hit" : "", true]];
+  $("tracePath").innerHTML = steps.map(([name, sub, cls, en], i) =>
+    `${i ? `<li class="arr" aria-hidden="true" style="--d:${i * 2 - 1}">→</li>` : ""}<li class="${cls}" style="--d:${i * 2}"><span${en ? ' lang="en"' : ""}>${name}</span>${sub ? `<small>${sub}</small>` : ""}</li>`).join("");
+  $("traceMs").textContent = t("traceRt")(trace.rt);
+  $("traceNote").textContent = t(hit ? "traceHit" : "traceMiss")(trace.ms);
+}
+
 function renderCarry() {
   const hs = report.hours, items = [];
   const top = (key, cmp) => hs.filter(x => x[key] != null).reduce((a, x) => a == null || cmp(x[key], a[key]) ? x : a, null);
@@ -1107,11 +1152,14 @@ async function load() {
   $("main").classList.add("loading");
   $("hero").classList.add("loading");
   try {
+    const t0 = performance.now();
     const r = await fetch(`/api/forecast?city=${encodeURIComponent(city)}&profile=${encodeURIComponent(profile)}`);
     if (!r.ok) throw new Error();
     const data = await r.json();
     if (id !== reqId) return;
     report = data;
+    trace = {src: r.headers.get("X-Brume-Source"), ms: +r.headers.get("X-Brume-Ms") || 0,
+             region: r.headers.get("X-Brume-Region") || "", rt: Math.round(performance.now() - t0), at: Date.now()};
     loadedAt = Date.now();
   } catch (e) {
     if (id !== reqId) return;

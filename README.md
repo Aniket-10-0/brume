@@ -28,6 +28,7 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds
 - **Add to calendar:** download any best window or planned outing as an `.ics` event
 - **Share:** one button opens your phone's share sheet (WhatsApp, Telegram, SMS…) with today's brief, or copies it on desktop. Links keep the city, health profile and language, so family opens the same view
 - **Near me:** picks the closest supported city from your location
+- **Live on AWS trace:** the page shows the path of your last request (API Gateway → Lambda in Mumbai → DynamoDB) and whether it was a cache hit, with real timings from the Lambda
 - Light and dark themes, and a background whose fog and smog haze follow the live conditions
 - Daily email brief at 6 AM IST through Amazon SNS, filtered per city and health profile
 - Works on mobile, with no login and no API keys

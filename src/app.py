@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -16,21 +17,24 @@ def now_ist():
     return datetime.now(IST).replace(tzinfo=None)
 
 
-def response(status, body, content_type="application/json"):
+def response(status, body, content_type="application/json", headers=None):
     if content_type == "application/json":
         body = json.dumps(body, ensure_ascii=False)
     return {
         "statusCode": status,
-        "headers": {"Content-Type": f"{content_type}; charset=utf-8", "Access-Control-Allow-Origin": "*"},
+        "headers": {"Content-Type": f"{content_type}; charset=utf-8", "Access-Control-Allow-Origin": "*", **(headers or {})},
         "body": body,
     }
 
 
-def get_report(city_id, profile="normal", use_cache=True):
+def get_report(city_id, profile="normal", use_cache=True, meta=None):
     import store
+    meta = meta if meta is not None else {}
+    meta["source"] = "live"
     if use_cache:
         cached = store.get_cached(city_id, profile)
         if cached:
+            meta["source"] = "cache"
             return cached
     city = brume.CITIES[city_id]
     w, a = weather.fetch(city["lat"], city["lon"])
@@ -88,7 +92,14 @@ def handler(event, context):
                 return response(400, {"error": "Unknown city."})
             if profile not in brume.PROFILES:
                 return response(400, {"error": "Unknown profile."})
-            return response(200, get_report(city_id, profile))
+            started, meta = time.perf_counter(), {}
+            report = get_report(city_id, profile, meta=meta)
+            return response(200, report, headers={
+                "X-Brume-Source": meta["source"],
+                "X-Brume-Ms": str(round((time.perf_counter() - started) * 1000)),
+                "X-Brume-Region": os.environ.get("AWS_REGION", ""),
+                "Access-Control-Expose-Headers": "X-Brume-Source, X-Brume-Ms, X-Brume-Region",
+            })
         if method == "POST" and path == "/api/subscribe":
             return subscribe(json.loads(event.get("body") or "{}"))
         return response(404, {"error": "Not found."})
