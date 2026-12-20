@@ -24,7 +24,7 @@ On screen: the hero, with Delhi selected.
 
 ## 1:50 – 2:45 · Where AWS fits (must be on screen)
 
-Show the architecture diagram from the README, then the AWS Console:
+Start in the app: scroll to **How it works**. The **Your last request, live on AWS** box shows the path API Gateway → Lambda (Mumbai) → DynamoDB. Switch the profile and come back: a new profile goes to Open-Meteo and is saved, and a repeat visit shows **cache hit** in a few milliseconds. Then the AWS Console:
 
 1. **CloudFormation → stack `brume`:** "The whole app is one AWS SAM template, deployed with `sam deploy`."
 2. **Lambda → `brume-api`:** "One Python Lambda serves the page and the API behind API Gateway." Open the Monitor tab and show the invocations from your clicks.

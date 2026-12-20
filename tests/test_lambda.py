@@ -65,6 +65,9 @@ def test_forecast_is_cached(aws):
     assert r1["statusCode"] == 200 and r2["statusCode"] == 200
     assert json.loads(r1["body"])["city"]["id"] == "delhi"
     assert aws["calls"]["n"] == 1
+    assert r1["headers"]["X-Brume-Source"] == "live"
+    assert r2["headers"]["X-Brume-Source"] == "cache"
+    assert int(r2["headers"]["X-Brume-Ms"]) >= 0
 
 
 def test_bad_city(aws):
