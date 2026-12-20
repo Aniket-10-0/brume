@@ -8,6 +8,8 @@ Brume combines hourly fog (visibility), cold (feels-like temperature) and air qu
 
 **Live app:** https://xcpwe1m4we.execute-api.ap-south-1.amazonaws.com/ (deployed on AWS Lambda in ap-south-1, Mumbai)
 
+**Demo video:** https://youtu.be/k9Jm8GVX4pM
+
 Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds Tour, Event 03).
 
 ![Brume screenshot (sample data)](docs/screenshot.png)
