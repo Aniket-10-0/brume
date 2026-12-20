@@ -6,6 +6,8 @@ Every winter, North India gets three problems at once: dense fog that delays tra
 
 Brume combines hourly fog (visibility), cold (feels-like temperature) and air quality into one **outdoor score from 0 to 100** for each of the next 24 hours. It then picks the best windows for a walk or run, the morning commute and an evening outing, and gives short, practical advice in **English and Hindi**. Anyone can subscribe for a **6 AM email brief**.
 
+**Live app:** https://xcpwe1m4we.execute-api.ap-south-1.amazonaws.com/ (deployed on AWS Lambda in ap-south-1, Mumbai)
+
 Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center, Bharat Builds Tour, Event 03).
 
 ![Brume screenshot (sample data)](docs/screenshot.png)
@@ -115,6 +117,8 @@ sam deploy
 ```
 
 No `sam build` step is needed, because the code has no external dependencies. When it finishes, the output **AppUrl** is your live app link.
+
+If CloudFormation fails with *"The security token included in the request is invalid"* (seen with `aws login` sessions on brand-new accounts), give CloudFormation its own service role (trusted by `cloudformation.amazonaws.com`) and deploy with it: `sam package --s3-bucket <your-bucket> --output-template-file packaged.yaml`, then `aws cloudformation deploy --template-file packaged.yaml --stack-name brume --role-arn <role-arn> --capabilities CAPABILITY_IAM CAPABILITY_AUTO_EXPAND`.
 
 **3. Try the daily brief right away**
 
